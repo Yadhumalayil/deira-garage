@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deira Garage | Professional Workshop Manager</title>
+<style>
+:root{--navy:#142b52;--blue:#2563eb;--bg:#f4f7fb;--muted:#718096;--line:#e6ebf2;--green:#15966a;--amber:#d68b16}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 Inter,Arial,sans-serif;color:#1c2940}
+header{background:linear-gradient(120deg,#142b52,#244d83);color:white;padding:22px max(18px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:21px;letter-spacing:.5px}.sub{font-size:12px;color:#cbd9ef;margin-top:3px}.tag{border:1px solid #6e8bb4;border-radius:30px;padding:6px 11px;font-size:11px}
+main{max-width:1160px;margin:24px auto;padding:0 16px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.welcome h1{font-size:24px;margin:0}.muted{color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 16px}nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:#34445e;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:650}nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 16px #203b6208}.metric{font-size:25px;font-weight:800;margin:6px 0}.metric-label{color:var(--muted);font-size:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.btn{border:0;background:var(--blue);color:white;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.btn.secondary{background:#edf2fa;color:#243b5c}.btn.danger{background:#fff0f0;color:#b83c3c}.section-title{font-size:17px;font-weight:800;margin:4px 0 12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650;background:#fafbfd}.status{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;background:#fff3d9;color:#98620a}.status.done{background:#e5f7ef;color:#11744f}.status.pending{background:#edf2ff;color:#3158a4}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field label{display:block;font-size:12px;color:#5d6c82;margin-bottom:5px;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #dce3ed;border-radius:10px;background:white;font:inherit;color:#24334b}.field textarea{min-height:76px;resize:vertical}.wide{grid-column:1/-1}.hidden{display:none!important}.notice{padding:11px 13px;background:#e8f7ef;border:1px solid #c8ebd7;color:#146b49;border-radius:10px;margin:12px 0;font-size:13px}.empty{padding:25px;text-align:center;color:var(--muted)}.small{font-size:12px;color:var(--muted)}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+footer{text-align:center;color:#8894a6;font-size:11px;padding:28px 10px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.welcome h1{font-size:21px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}header{padding:18px}.tag{display:none}}
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+:root{--navy:#08172b;--blue:#2878f0;--bg:#f3f6fb;--muted:#718096;--line:#e6edf5;--green:#15966a;--amber:#d68b16}
+body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(circle at 85% 0%,#e5efff 0,transparent 28%),#f3f6fb;color:#172338;line-height:1.5}
+header{background:linear-gradient(115deg,#07172c 0%,#12345c 62%,#1d5792 100%);padding:24px max(18px,calc((100% - 1180px)/2));box-shadow:0 12px 32px #0b24441f;position:relative;overflow:hidden}
+header:after{content:'DG';position:absolute;right:9%;top:-35px;font:800 150px Manrope;color:#ffffff0b;pointer-events:none}
+.brand{font:800 22px Manrope;letter-spacing:1.3px}.sub{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#b8cce6;margin-top:5px}.tag{border:1px solid #8bb7e866;background:#ffffff12;color:#e7f3ff;padding:8px 13px;font-weight:700;letter-spacing:.6px}
+main{max-width:1180px;margin:30px auto;padding:0 18px}.welcome{align-items:center;margin-bottom:22px}.welcome h1{font:800 27px Manrope;letter-spacing:-.6px;color:#14243b}.muted{font-size:12px;color:#7b8ba1}
+nav{gap:7px;padding:6px 0 20px}nav button{border:1px solid #e5ebf3;background:#ffffffd9;color:#52647c;padding:11px 16px;border-radius:11px;font-size:12px;font-weight:700;box-shadow:0 3px 12px #203b6207;transition:.2s}nav button:hover{transform:translateY(-1px);border-color:#b8d2f6}nav button.active{background:linear-gradient(120deg,#2878f0,#155ecb);color:#fff;border-color:#2878f0;box-shadow:0 7px 18px #2878f033}
+.grid{gap:15px}.card{border:1px solid #e7edf5;border-radius:16px;padding:20px;box-shadow:0 9px 28px #203b6209;background:#fff}.metric{font:800 27px Manrope;color:#152943;margin:8px 0 5px}.metric-label{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#8392a7}.section-title{font:800 15px Manrope;color:#1a2b43;margin:2px 0 14px}
+.btn{background:linear-gradient(120deg,#2878f0,#1b61cf);border-radius:10px;padding:11px 16px;font-size:12px;box-shadow:0 6px 15px #2878f028}.btn.secondary{background:#edf4ff;color:#2369d5;box-shadow:none}.btn.danger{box-shadow:none}.actions{margin:18px 0}.two{gap:16px}
+th{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#8392a7;background:#f8fafd}td{font-size:12px}th,td{padding:13px 11px;border-bottom-color:#edf1f6}
+.field label{font-size:11px;color:#687990;letter-spacing:.2px}.field input,.field select,.field textarea{border:1px solid #e0e8f2;border-radius:10px;background:#fbfcfe;padding:12px;font-size:12px;transition:.2s}.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#6ba4f5;box-shadow:0 0 0 3px #2878f014}
+.notice{border-radius:11px;box-shadow:0 5px 18px #15966a0c}.status{font-size:10px;letter-spacing:.2px;padding:5px 9px}.small{font-size:10px;color:#8a98aa}footer{padding:32px 10px;color:#93a0b1;letter-spacing:.5px}
+@media(max-width:760px){header{padding:20px 17px}main{margin:21px auto;padding:0 14px}.welcome h1{font-size:23px}.card{padding:16px}.grid{gap:10px}nav button{padding:10px 12px}}
+
+</style></head>
+<body>
+<header><div><div class="brand">DEIRA GARAGE</div><div class="sub">Workshop Management · Dubai, UAE</div></div><div class="tag">SAMPLE DEMO · AED</div></header>
+<main>
+<div class="welcome"><div><h1 id="pageTitle">Dashboard</h1><div class="muted">A simple place to manage your workshop.</div></div><div class="small" id="today"></div></div>
+<nav id="nav">
+<button class="active" data-page="Dashboard">⌂ Dashboard</button><button data-page="New Job">＋ New Job</button><button data-page="Customers">♙ Customers</button><button data-page="Job Cards">▤ Job Cards</button><button data-page="More">••• More</button>
+</nav>
+<div id="message" class="notice hidden"></div>
+<section id="dashboard">
+<div class="grid">
+<div class="card"><div class="metric-label">Total customers</div><div class="metric" id="mCustomers">0</div><div class="small">Registered customers</div></div>
+<div class="card"><div class="metric-label">Active jobs</div><div class="metric" id="mActive">0</div><div class="small">Work in progress</div></div>
+<div class="card"><div class="metric-label">Completed jobs</div><div class="metric" id="mDone">0</div><div class="small">Marked completed</div></div>
+<div class="card"><div class="metric-label">Recorded sales</div><div class="metric" id="mSales">AED 0.00</div><div class="small">From completed invoices</div></div>
+</div>
+<div class="actions"><button class="btn" onclick="showPage('New Job')">＋ Create New Job</button><button class="btn secondary" onclick="showPage('Customers')">＋ Add Customer</button></div>
+<div class="two"><div class="card"><div class="section-title">Recent job cards</div><div id="recent"></div></div><div class="card"><div class="section-title">Quick overview</div><p class="muted">Use <b>New Job</b> to register a customer and vehicle, choose a service, assign a technician and record an estimate.</p><p class="muted">Use <b>Job Cards</b> to update job progress and add the final amount paid.</p></div></div>
+</section>
+<section id="newjob" class="hidden">
+<div class="card"><div class="section-title">Create a job card</div><form id="jobForm"><div class="formgrid">
+<div class="field"><label>Customer name *</label><input id="customerName" required placeholder="e.g. Ahmed Khan"></div>
+<div class="field"><label>Mobile number *</label><input id="phone" required placeholder="+971 5X XXX XXXX"></div>
+<div class="field"><label>Vehicle make / model *</label><input id="vehicle" required placeholder="e.g. Toyota Camry"></div>
+<div class="field"><label>Plate number *</label><input id="plate" required placeholder="e.g. D 12345"></div>
+<div class="field"><label>Service *</label><select id="service"><option>General Mechanical</option><option>Electrical</option><option>AC Repair</option><option>Denting & Painting</option><option>Oil Change</option><option>Tyre & Battery</option><option>Computer Diagnostics</option><option>Full Service</option></select></div>
+<div class="field"><label>Assigned mechanic</label><input id="mechanic" placeholder="Technician name"></div>
+<div class="field"><label>Estimated cost (AED)</label><input id="estimate" type="number" min="0" step=".01" placeholder="0.00"></div>
+<div class="field"><label>Expected delivery</label><input id="delivery" type="date"></div>
+<div class="field wide"><label>Customer complaint / work notes</label><textarea id="notes" placeholder="Describe the issue and requested work..."></textarea></div>
+<div class="wide"><button class="btn" type="submit">Save Job Card</button></div>
+</div></form></div>
+</section>
+<section id="customers" class="hidden">
+<div class="card"><div class="section-title">Customers</div><div class="field" style="max-width:360px;margin-bottom:12px"><label>Search customers</label><input id="customerSearch" placeholder="Search name, phone, vehicle..." oninput="renderCustomers()"></div><div id="customerList"></div></div>
+</section>
+<section id="jobs" class="hidden">
+<div class="card"><div class="section-title">All job cards</div><div class="field" style="max-width:260px;margin-bottom:12px"><label>Filter by status</label><select id="jobFilter" onchange="renderJobs()"><option>All</option><option>In Progress</option><option>Waiting for Parts</option><option>Completed</option></select></div><div id="jobList"></div></div>
+</section>
+<section id="more" class="hidden">
+<div class="grid">
+<div class="card"><div class="section-title">Employees</div><p class="muted">Employee directory and mechanic assignments.</p><button class="btn secondary" onclick="alert('Employee management is planned for the next development phase.')">View details</button></div>
+<div class="card"><div class="section-title">Expenses</div><p class="muted">Track rent, salaries, utilities and other costs.</p><button class="btn secondary" onclick="alert('Expense tracking is planned for the next development phase.')">View details</button></div>
+<div class="card"><div class="section-title">Inventory</div><p class="muted">Spare parts, stock levels and suppliers.</p><button class="btn secondary" onclick="alert('Inventory is planned for the next development phase.')">View details</button></div>
+<div class="card"><div class="section-title">Reports</div><p class="muted">Review job totals and recorded sales.</p><button class="btn secondary" onclick="window.print()">Print summary</button></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="section-title">Important demo information</div><p class="muted">This sample stores entries in this browser on this device only. It is not connected to cloud storage, shared staff logins, UAE VAT accounting or a live website. Do not enter real customer or payment data until a secure production system is deployed.</p><button class="btn danger" onclick="if(confirm('Delete all demo records from this browser?')){localStorage.removeItem('dg_jobs');localStorage.removeItem('dg_customers');jobs=[];customers=[];refresh()}">Clear demo data</button></div>
+</section>
+</main><footer>DEIRA GARAGE · Simple Workshop Manager · Prototype / Sample only</footer>
+<script>
+const $=id=>document.getElementById(id);
+let jobs=JSON.parse(localStorage.getItem('dg_jobs')||'[]');
+let customers=JSON.parse(localStorage.getItem('dg_customers')||'[]');
+$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function persist(){localStorage.setItem('dg_jobs',JSON.stringify(jobs));localStorage.setItem('dg_customers',JSON.stringify(customers))}
+function showPage(page){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));['dashboard','newjob','customers','jobs','more'].forEach(id=>$(id).classList.add('hidden'));const map={'Dashboard':'dashboard','New Job':'newjob','Customers':'customers','Job Cards':'jobs','More':'more'};$(map[page]).classList.remove('hidden');$('pageTitle').textContent=page;if(page==='Customers')renderCustomers();if(page==='Job Cards')renderJobs();if(page==='Dashboard')renderDashboard();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function flash(t){$('message').textContent=t;$('message').classList.remove('hidden');setTimeout(()=>$('message').classList.add('hidden'),3200)}
+$('jobForm').addEventListener('submit',e=>{e.preventDefault();const customer={id:'CUS-'+Date.now(),name:$('customerName').value.trim(),phone:$('phone').value.trim(),vehicle:$('vehicle').value.trim(),plate:$('plate').value.trim()};let existing=customers.find(c=>c.phone===customer.phone);if(!existing){customers.push(customer)}else{customer.id=existing.id;Object.assign(existing,customer)}
+const job={id:'DG-'+String(Date.now()).slice(-7),...customer,service:$('service').value,mechanic:$('mechanic').value.trim(),estimate:Number($('estimate').value||0),delivery:$('delivery').value,notes:$('notes').value.trim(),status:'In Progress',paid:0,created:new Date().toISOString()};jobs.unshift(job);persist();e.target.reset();refresh();flash('Job card '+job.id+' saved successfully.');showPage('Job Cards')});
+function renderDashboard(){$('mCustomers').textContent=customers.length;$('mActive').textContent=jobs.filter(j=>j.status!=='Completed').length;$('mDone').textContent=jobs.filter(j=>j.status==='Completed').length;$('mSales').textContent='AED '+jobs.reduce((s,j)=>s+(Number(j.paid)||0),0).toFixed(2);$('recent').innerHTML=jobs.length?jobs.slice(0,5).map(j=>`<div style="padding:10px 0;border-bottom:1px solid #e6ebf2"><b>${esc(j.vehicle)}</b> <span class="status ${j.status==='Completed'?'done':''}">${esc(j.status)}</span><div class="small">${esc(j.id)} · ${esc(j.customer)} · ${esc(j.service)}</div></div>`).join(''):'<div class="empty">No jobs yet. Create your first job card.</div>'}
+function renderCustomers(){let q=($('customerSearch').value||'').toLowerCase();let rows=customers.filter(c=>(c.name+c.phone+c.vehicle+c.plate).toLowerCase().includes(q));$('customerList').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Mobile</th><th>Vehicle</th><th>Plate</th></tr></thead><tbody>${rows.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.vehicle)}</td><td>${esc(c.plate)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No customers found. Add a customer through New Job.</div>'}
+function renderJobs(){let f=$('jobFilter').value;let rows=jobs.filter(j=>f==='All'||j.status===f);$('jobList').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Job ID</th><th>Customer / Vehicle</th><th>Service</th><th>Estimate</th><th>Status</th><th>Update</th></tr></thead><tbody>${rows.map(j=>`<tr><td><b>${esc(j.id)}</b><div class="small">${new Date(j.created).toLocaleDateString()}</div></td><td>${esc(j.customer)}<div class="small">${esc(j.vehicle)} · ${esc(j.plate)}</div></td><td>${esc(j.service)}</td><td>AED ${Number(j.estimate).toFixed(2)}</td><td><span class="status ${j.status==='Completed'?'done':j.status==='Waiting for Parts'?'pending':''}">${esc(j.status)}</span></td><td><select aria-label="Update status" onchange="updateJob('${j.id}',this.value)"><option ${j.status==='In Progress'?'selected':''}>In Progress</option><option ${j.status==='Waiting for Parts'?'selected':''}>Waiting for Parts</option><option ${j.status==='Completed'?'selected':''}>Completed</option></select><br><button class="btn secondary" style="padding:6px 8px;margin-top:5px" onclick="recordPayment('${j.id}')">Record paid</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No job cards found.</div>'}
+function updateJob(id,status){let j=jobs.find(x=>x.id===id);if(j){j.status=status;persist();refresh();renderJobs();flash('Job status updated.')}}
+function recordPayment(id){let j=jobs.find(x=>x.id===id);let val=prompt('Enter amount received in AED:',String(j.paid||j.estimate||0));if(val===null)return;let n=Number(val);if(!Number.isFinite(n)||n<0){alert('Enter a valid amount.');return}j.paid=n;persist();refresh();renderJobs();flash('Payment amount saved in demo records.')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refresh(){renderDashboard();renderCustomers();renderJobs()}
+refresh();
+</script></body></html>
