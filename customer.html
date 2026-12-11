@@ -64,7 +64,7 @@ swap.onclick=e=>{e.preventDefault();signup=!signup;nm.hidden=!signup;nm.required
 login.onsubmit=async e=>{e.preventDefault();msg.textContent='Please wait...';go.disabled=true;
 const cred={email:em.value.trim(),password:pw.value};
 const{data,error}=signup?await sb.auth.signUp({...cred,options:{data:{full_name:nm.value.trim()},emailRedirectTo:here}}):await sb.auth.signInWithPassword(cred);
-go.disabled=false;msg.textContent=error?error.message:(data.session?'':'Check your email and tap the confirmation link, then sign in.');if(data&&data.session)start()};
+go.disabled=false;msg.textContent=error?(/rate limit/i.test(error.message)?'Too many sign-up emails right now. Please try again in about an hour, or contact the garage to create your account.':error.message):(data.session?'':'Check your email and tap the confirmation link, then sign in.');if(data&&data.session)start()};
 forgot.onclick=async e=>{e.preventDefault();if(!em.value){msg.textContent='Type your email first.';return}const{error}=await sb.auth.resetPasswordForEmail(em.value.trim(),{redirectTo:here});msg.textContent=error?error.message:'If that email has an account, a reset link is on its way.'};
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{page('account');am.textContent='Enter your new password.'},500)});
 account.onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.updateUser({password:np.value});am.textContent=error?error.message:'Password changed.';if(!error)account.reset()};
