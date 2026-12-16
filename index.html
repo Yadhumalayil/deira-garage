@@ -245,7 +245,7 @@ function pill(s){let c=s==='Completed'||s==='Paid'?'green':s==='In Progress'?'bl
 function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
 function renderChart(){let vals=[2200,3100,2750,4200,3600,4850,3840],days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];document.getElementById('revenueChart').innerHTML=vals.map((v,i)=>`<div class="barcol"><div class="bar" title="${money(v)}" style="height:${v/5200*145}px"></div><small>${days[i]}</small></div>`).join('')}
 function renderRecent(){document.getElementById('recentJobs').innerHTML=jobs.slice(0,5).map(j=>`<tr><td><b>${j.id}</b></td><td>${j.name}</td><td>${j.vehicle}</td><td>${j.service}</td><td>${j.mechanic||'Unassigned'}</td><td>${pill(j.status)}</td><td><b>${money(j.amount)}</b></td></tr>`).join('')}
-function renderJobs(){let q=(document.getElementById('jobSearch')?.value||'').toLowerCase(),f=document.getElementById('jobFilter')?.value||'';document.getElementById('jobsTable').innerHTML=jobs.filter(j=>(j.id+j.name+j.vehicle+j.service+j.plate).toLowerCase().includes(q)&&(!f||j.status===f)).map(j=>`<tr><td><b>${j.id}</b></td><td>${j.name}<div class="muted">${j.phone}</div><div class="muted">${j.email||'No email'}</div><a class="wa" target="_blank" rel="noopener" href="${waLink(j)}">WhatsApp</a><br><button class="btn light" onclick="openPhotos(${j.dbId})">📷 Photos</button> <button class="btn light" onclick="openParts(${j.dbId})">${typeof t==='function'?t('btnParts'):'🔧 Parts'}</button></td><td>${j.vehicle}<div class="muted">${j.plate}</div>${typeof partsBadge==='function'?partsBadge(j):''}</td><td>${j.service}</td><td>${j.mechanic||'Unassigned'}</td><td>${pill(j.status)}</td><td><b>${money(j.amount)}</b></td><td><select class="select" style="padding:6px" onchange="updateStatus('${j.id}',this.value)">${['Received','In Progress','Waiting for Parts','Ready for Delivery','Completed'].map(s=>`<option ${s===j.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No matching job cards.</td></tr>'}
+function renderJobs(){let q=(document.getElementById('jobSearch')?.value||'').toLowerCase(),f=document.getElementById('jobFilter')?.value||'';document.getElementById('jobsTable').innerHTML=jobs.filter(j=>(j.id+j.name+j.vehicle+j.service+j.plate).toLowerCase().includes(q)&&(!f||j.status===f)).map(j=>`<tr><td><b>${j.id}</b></td><td>${j.name}<div class="muted">${j.phone}</div><div class="muted">${j.email||'No email'}</div><a class="wa" target="_blank" rel="noopener" href="${waLink(j)}">WhatsApp</a><br><button class="btn light" onclick="openPhotos(${j.dbId})">📷 Photos</button> <button class="btn light" onclick="openParts(${j.dbId})">${typeof t==='function'?t('btnParts'):'🔧 Parts'}</button> <button class="btn light" onclick="openBill(${j.dbId})">🧾 Bill</button></td><td>${j.vehicle}<div class="muted">${j.plate}</div>${typeof partsBadge==='function'?partsBadge(j):''}</td><td>${j.service}</td><td>${j.mechanic||'Unassigned'}</td><td>${pill(j.status)}</td><td><b>${money(j.amount)}</b></td><td><select class="select" style="padding:6px" onchange="updateStatus('${j.id}',this.value)">${['Received','In Progress','Waiting for Parts','Ready for Delivery','Completed'].map(s=>`<option ${s===j.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No matching job cards.</td></tr>'}
 function renderCustomers(){let q=(document.getElementById('customerSearch')?.value||'').toLowerCase(),m=new Map();jobs.forEach(j=>{if(!m.has(j.phone))m.set(j.phone,j)});document.getElementById('customersTable').innerHTML=[...m.values()].filter(j=>(j.name+j.phone+j.vehicle+j.plate).toLowerCase().includes(q)).map(j=>`<tr><td><div class="person"><span class="personicon">${j.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</span><b>${j.name}</b></div></td><td>${j.phone}</td><td>${j.email||'—'}</td><td>${j.vehicle}</td><td>${j.plate}</td><td>${j.date}</td><td>1+</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No customers found.</td></tr>'}
 function renderInvoices(){document.getElementById('invoiceTable').innerHTML=invoices.map((x,i)=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td><b>${money(x[4])}</b></td><td>${pill(x[5])}</td><td><button class="btn light" onclick="recordPayment(${i})">Record payment</button></td></tr>`).join('')}
 function renderStock(){document.getElementById('stockTable').innerHTML=stock.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${money(x[4])}</td><td>${x[2]<=x[3]?pill('Low Stock'):pill('In Stock')}</td></tr>`).join('')}
@@ -441,5 +441,53 @@ addEventListener('pointerup',function(e){if(e.pointerType==='touch')reset()},{pa
 document.documentElement.addEventListener('pointerleave',reset);
 addEventListener('blur',reset);
 })();
+</script>
+<style>
+#billPrint{display:none}
+.billrow{display:flex;gap:8px;margin-bottom:8px}.billrow input{min-width:0;padding:10px;border:1px solid #ddd;border-radius:8px}.billrow .d{flex:1}.billrow .a{width:110px}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;margin:0}body::before,body::after,body>*:not(#billPrint){display:none!important}
+#billPrint{display:block;color:#111;font:12px Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#billPrint h1{font-size:20px;margin:0;color:#d6000f}#billPrint table{width:100%;min-width:0;border-collapse:collapse;margin-top:14px}#billPrint th,#billPrint td{border:1px solid #bbb;padding:6px;font-size:11px;text-align:right;color:#111}#billPrint th:first-child,#billPrint td:first-child{text-align:left}#billPrint .top{display:flex;justify-content:space-between;gap:16px;margin-bottom:14px}#billPrint .tot{margin:12px 0 0 auto;width:260px}}
+</style>
+<div id="billPrint"></div>
+<script>
+let billJob=null;
+const bGet=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const bSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const bv=id=>document.getElementById(id).value.trim();
+function billRow(d='',a=''){const e=document.createElement('div');e.className='billrow';e.innerHTML='<input class="d" placeholder="Item, e.g. Oil, towing"><input class="a" type="number" min="0" step=".01" placeholder="AED">';e.children[0].value=d;e.children[1].value=a;document.getElementById('bOther').appendChild(e)}
+function openBill(id){const j=jobBy(id);if(!j)return;billJob=id;const b=bGet('mw_biz'),d=bGet('mw_bill_'+id),m=modal.querySelector('.modal'),n=(partsByJob[id]||[]).length;
+const f=(i,l,v,x='')=>`<div class="field"><label for="${i}">${l}</label><input id="${i}" value="${esc(v??'')}" ${x}></div>`;
+m.style.width='min(640px,100%)';m.style.maxHeight='92vh';m.style.overflowY='auto';
+m.innerHTML=`<div class="modalhead"><h3>🧾 Bill · ${j.id} · ${j.vehicle}</h3><button class="close" onclick="closeModal()" aria-label="Close">✕</button></div>
+<p class="muted">${partsErr?'⚠ Spare parts could not be loaded. Fix that before billing.':n+' spare part(s) will be added automatically.'} Enter all prices before VAT.</p>
+<div class="formgrid">${f('bService','Service / labour charge (AED)',d.service,'type="number" min="0" step=".01"')}${f('bDate','Date of service',d.supply||new Date().toLocaleDateString('en-CA'),'type="date"')}${f('bCAddr','Customer address',d.caddr)}${f('bCTrn','Customer TRN (companies only)',d.ctrn,'inputmode="numeric"')}</div>
+<h4>Other items</h4><div id="bOther"></div><button type="button" class="btn light" onclick="billRow()">＋ Add item</button>
+<h4>Your business details</h4><label style="display:flex;gap:8px;margin-bottom:10px"><input type="checkbox" id="bVat" ${b.vat===false?'':'checked'}> VAT registered (add 5% VAT)</label>
+<div class="formgrid">${f('bTrn','Your TRN (15 digits)',b.trn,'inputmode="numeric"')}${f('bAddr','Workshop address',b.addr)}${f('bPhone','Phone',b.phone)}</div>
+<div class="formactions"><button class="btn primary" type="button" onclick="downloadBill()">⇩ Download bill (PDF)</button></div>`;
+(d.other||[]).forEach(o=>billRow(o[0],o[1]));modal.classList.add('show')}
+function downloadBill(){const j=jobBy(billJob);if(!j)return;if(partsErr){toast('Spare parts could not be loaded');return}
+const vat=document.getElementById('bVat').checked,trn=bv('bTrn').replace(/\s/g,''),ctrn=bv('bCTrn').replace(/\s/g,''),addr=bv('bAddr');
+if(!addr){toast('Enter your workshop address');return}if(vat&&!/^\d{15}$/.test(trn)){toast('Enter your 15-digit TRN');return}if(ctrn&&!/^\d{15}$/.test(ctrn)){toast('Customer TRN must be 15 digits');return}
+const other=[...document.querySelectorAll('.billrow')].map(e=>[e.children[0].value.trim(),e.children[1].value]).filter(o=>o[0]&&Number(o[1])>0);
+const service=Number(bv('bService')||0),lines=[];
+if(service>0)lines.push(['Service / labour charge: '+j.service,1,service]);
+(partsByJob[billJob]||[]).forEach(p=>lines.push([esc(p.part_name),Number(p.quantity),pCalc(p).total]));
+other.forEach(o=>lines.push([esc(o[0]),1,Number(o[1])]));
+if(!lines.length){toast('Add a service charge or item first');return}
+const old=bGet('mw_bill_'+billJob),issued=old.issued||new Date().toLocaleDateString('en-CA');
+bSet('mw_biz',{vat,trn,addr,phone:bv('bPhone')});bSet('mw_bill_'+billJob,{service:bv('bService'),supply:bv('bDate'),caddr:bv('bCAddr'),ctrn,other,issued});
+const c=n=>n.toFixed(2);let net=0,tax=0;
+const rows=lines.map(([d,q,t])=>{const a=r2(t),v=vat?r2(a*.05):0;net+=a;tax+=v;return `<tr><td>${d}</td><td>${q}</td><td>${c(a/q)}</td><td>${c(a)}</td>${vat?`<td>5%</td><td>${c(v)}</td><td>${c(a+v)}</td>`:''}</tr>`}).join('');
+const no='INV-'+j.id.replace('DG-',''),logo=document.querySelector('.brandlogo')?.src||'';
+document.getElementById('billPrint').innerHTML=`<div class="top"><div><img src="${logo}" alt="" style="width:110px"><br><b>Maxway Auto Care LLC</b><br>${esc(addr)}<br>${esc(bv('bPhone'))}${vat?'<br>TRN: '+trn:''}</div>
+<div style="text-align:right"><h1>${vat?'TAX INVOICE':'INVOICE'}</h1>Invoice no: <b>${no}</b><br>Issue date: ${fmtDay(issued)}<br>Date of service: ${fmtDay(bv('bDate'))}<br>Job card: ${j.id}</div></div>
+<div><b>Bill to:</b> ${j.name}<br>${esc(bv('bCAddr'))}${bv('bCAddr')?'<br>':''}${j.phone}${ctrn?'<br>TRN: '+ctrn:''}<br><b>Vehicle:</b> ${j.vehicle} ${j.plate}</div>
+<table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th>${vat?'<th>VAT rate</th><th>VAT</th><th>Total</th>':''}</tr></thead><tbody>${rows}</tbody></table>
+<table class="tot">${vat?`<tr><td>Total excl. VAT</td><td>AED ${c(net)}</td></tr><tr><td>VAT 5%</td><td>AED ${c(tax)}</td></tr>`:''}<tr><td><b>Total payable</b></td><td><b>AED ${c(net+tax)}</b></td></tr></table>
+<p style="margin-top:40px">Thank you for choosing Maxway Auto Care.</p>`;
+document.title=no;window.print()}
 </script>
 </body></html>
