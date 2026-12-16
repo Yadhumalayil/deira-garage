@@ -443,13 +443,9 @@ addEventListener('blur',reset);
 })();
 </script>
 <style>
-#billPrint{display:none}
 .billrow{display:flex;gap:8px;margin-bottom:8px}.billrow input{min-width:0;padding:10px;border:1px solid #ddd;border-radius:8px}.billrow .d{flex:1}.billrow .a{width:110px}
-@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;margin:0}body::before,body::after,body>*:not(#billPrint){display:none!important}
-#billPrint{display:block;color:#111;font:12px Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #billPrint h1{font-size:20px;margin:0;color:#d6000f}#billPrint table{width:100%;min-width:0;border-collapse:collapse;margin-top:14px}#billPrint th,#billPrint td{border:1px solid #bbb;padding:6px;font-size:11px;text-align:right;color:#111}#billPrint th:first-child,#billPrint td:first-child{text-align:left}#billPrint .top{display:flex;justify-content:space-between;gap:16px;margin-bottom:14px}#billPrint .tot{margin:12px 0 0 auto;width:260px}}
 </style>
-<div id="billPrint"></div>
 <script>
 let billJob=null;
 const bGet=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
@@ -466,28 +462,56 @@ m.innerHTML=`<div class="modalhead"><h3>🧾 Bill · ${j.id} · ${j.vehicle}</h3
 <h4>Other items</h4><div id="bOther"></div><button type="button" class="btn light" onclick="billRow()">＋ Add item</button>
 <h4>Your business details</h4><label style="display:flex;gap:8px;margin-bottom:10px"><input type="checkbox" id="bVat" ${b.vat===false?'':'checked'}> VAT registered (add 5% VAT)</label>
 <div class="formgrid">${f('bTrn','Your TRN (15 digits)',b.trn,'inputmode="numeric"')}${f('bAddr','Workshop address',b.addr)}${f('bPhone','Phone',b.phone)}</div>
-<div class="formactions"><button class="btn primary" type="button" onclick="downloadBill()">⇩ Download bill (PDF)</button></div>`;
+<div class="formactions"><button class="btn primary" type="button" onclick="downloadBill()">⇩ Download bill (PDF)</button></div><div id="bMsg" role="status" style="margin-top:10px;font-weight:700"></div>`;
 (d.other||[]).forEach(o=>billRow(o[0],o[1]));modal.classList.add('show')}
-function downloadBill(){const j=jobBy(billJob);if(!j)return;if(partsErr){toast('Spare parts could not be loaded');return}
+function downloadBill(){const toast=x=>{document.getElementById('bMsg').textContent='⚠ '+x};const j=jobBy(billJob);if(!j)return;if(partsErr){toast('Spare parts could not be loaded');return}
 const vat=document.getElementById('bVat').checked,trn=bv('bTrn').replace(/\s/g,''),ctrn=bv('bCTrn').replace(/\s/g,''),addr=bv('bAddr');
 if(!addr){toast('Enter your workshop address');return}if(vat&&!/^\d{15}$/.test(trn)){toast('Enter your 15-digit TRN');return}if(ctrn&&!/^\d{15}$/.test(ctrn)){toast('Customer TRN must be 15 digits');return}
 const other=[...document.querySelectorAll('.billrow')].map(e=>[e.children[0].value.trim(),e.children[1].value]).filter(o=>o[0]&&Number(o[1])>0);
 const service=Number(bv('bService')||0),lines=[];
 if(service>0)lines.push(['Service / labour charge: '+j.service,1,service]);
-(partsByJob[billJob]||[]).forEach(p=>lines.push([esc(p.part_name),Number(p.quantity),pCalc(p).total]));
-other.forEach(o=>lines.push([esc(o[0]),1,Number(o[1])]));
+(partsByJob[billJob]||[]).forEach(p=>lines.push([p.part_name,Number(p.quantity),pCalc(p).total]));
+other.forEach(o=>lines.push([o[0],1,Number(o[1])]));
 if(!lines.length){toast('Add a service charge or item first');return}
 const old=bGet('mw_bill_'+billJob),issued=old.issued||new Date().toLocaleDateString('en-CA');
 bSet('mw_biz',{vat,trn,addr,phone:bv('bPhone')});bSet('mw_bill_'+billJob,{service:bv('bService'),supply:bv('bDate'),caddr:bv('bCAddr'),ctrn,other,issued});
-const c=n=>n.toFixed(2);let net=0,tax=0;
-const rows=lines.map(([d,q,t])=>{const a=r2(t),v=vat?r2(a*.05):0;net+=a;tax+=v;return `<tr><td>${d}</td><td>${q}</td><td>${c(a/q)}</td><td>${c(a)}</td>${vat?`<td>5%</td><td>${c(v)}</td><td>${c(a+v)}</td>`:''}</tr>`}).join('');
-const no='INV-'+j.id.replace('DG-',''),logo=document.querySelector('.brandlogo')?.src||'';
-document.getElementById('billPrint').innerHTML=`<div class="top"><div><img src="${logo}" alt="" style="width:110px"><br><b>Maxway Auto Care LLC</b><br>${esc(addr)}<br>${esc(bv('bPhone'))}${vat?'<br>TRN: '+trn:''}</div>
-<div style="text-align:right"><h1>${vat?'TAX INVOICE':'INVOICE'}</h1>Invoice no: <b>${no}</b><br>Issue date: ${fmtDay(issued)}<br>Date of service: ${fmtDay(bv('bDate'))}<br>Job card: ${j.id}</div></div>
-<div><b>Bill to:</b> ${j.name}<br>${esc(bv('bCAddr'))}${bv('bCAddr')?'<br>':''}${j.phone}${ctrn?'<br>TRN: '+ctrn:''}<br><b>Vehicle:</b> ${j.vehicle} ${j.plate}</div>
-<table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th>${vat?'<th>VAT rate</th><th>VAT</th><th>Total</th>':''}</tr></thead><tbody>${rows}</tbody></table>
-<table class="tot">${vat?`<tr><td>Total excl. VAT</td><td>AED ${c(net)}</td></tr><tr><td>VAT 5%</td><td>AED ${c(tax)}</td></tr>`:''}<tr><td><b>Total payable</b></td><td><b>AED ${c(net+tax)}</b></td></tr></table>
-<p style="margin-top:40px">Thank you for choosing Maxway Auto Care.</p>`;
-document.title=no;window.print()}
+const c=n=>n.toFixed(2),dec=x=>String(x??'').replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n)),no='INV-'+j.id.replace('DG-',''),pages=[];
+let cv,g,y;
+const txt=(t,x,yy,o={})=>{g.font=(o.b?'bold ':'')+(o.s||22)+'px Arial';g.fillStyle=o.c||'#111';g.textAlign=o.r?'right':'left';g.fillText(t,x,yy)};
+const wrap=(t,w,s=22)=>{g.font=s+'px Arial';const out=[''];for(const ch of dec(t)){const l=out[out.length-1];if(g.measureText(l+ch).width>w){const k=l.lastIndexOf(' ');if(k>0){out[out.length-1]=l.slice(0,k);out.push(l.slice(k+1)+ch)}else out.push(ch)}else out[out.length-1]+=ch}return out};
+const line=()=>{g.strokeStyle='#bbb';g.beginPath();g.moveTo(70,y);g.lineTo(1170,y);g.stroke()};
+const cols=vat?[[690,'Qty'],[800,'Unit price'],[920,'Amount'],[1060,'VAT 5%'],[1170,'Total']]:[[800,'Qty'],[980,'Unit price'],[1170,'Amount']];
+const header=()=>{y+=34;txt('Description',70,y,{b:1,s:20});cols.forEach(k=>txt(k[1],k[0],y,{b:1,s:20,r:1}));y+=14;line()};
+const page=()=>{cv=document.createElement('canvas');cv.width=1240;cv.height=1754;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);pages.push(cv);y=70};
+page();
+const img=document.querySelector('.brandlogo');if(img&&img.naturalWidth)g.drawImage(img,70,50,190,190*img.naturalHeight/img.naturalWidth);
+txt(vat?'TAX INVOICE':'INVOICE',1170,100,{b:1,s:44,r:1,c:'#d6000f'});
+['Invoice no: '+no,'Issue date: '+fmtDay(issued),'Date of service: '+fmtDay(bv('bDate')),'Job card: '+j.id].forEach((t,i)=>txt(t,1170,140+i*32,{r:1}));
+y=290;const put=(t,o={})=>wrap(t,1100).forEach(l=>{txt(l,70,y,o);y+=30});
+put('Maxway Auto Care LLC',{b:1});put(addr);if(bv('bPhone'))put(bv('bPhone'));if(vat)put('TRN: '+trn);
+y+=20;put('Bill to: '+j.name,{b:1});if(bv('bCAddr'))put(bv('bCAddr'));put(j.phone||'');if(ctrn)put('TRN: '+ctrn);put('Vehicle: '+j.vehicle+' '+j.plate);
+header();let net=0,tax=0;
+lines.forEach(([d,q,t])=>{const am=r2(t),v=vat?r2(am*.05):0;net+=am;tax+=v;const w=wrap(d,vat?520:620,20);
+if(y+w.length*28>1560){page();header()}
+y+=34;const vals=vat?[q,c(am/q),c(am),c(v),c(am+v)]:[q,c(am/q),c(am)];vals.forEach((x,i)=>txt(String(x),cols[i][0],y,{r:1,s:20}));
+w.forEach((l,i)=>txt(l,70,y+i*28,{s:20}));y+=(w.length-1)*28+14;line()});
+const tot=(l,v,b)=>{y+=40;txt(l,880,y,{r:1,b});txt('AED '+c(v),1170,y,{r:1,b})};
+if(vat){tot('Total excl. VAT',net);tot('VAT 5%',tax)}tot('Total payable',net+tax,1);
+y+=80;txt('Thank you for choosing Maxway Auto Care.',70,y);
+saveBill(pages,no+'.pdf')}
+function saveBill(pages,name){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+const obj=(n,body,bin)=>{offs[n]=len;add(n+' 0 obj\n'+body);if(bin){add('\nstream\n');add(bin);add('\nendstream')}add('\nendobj\n')};
+add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
+pages.forEach((p,i)=>{const n=3+i*3,jpg=Uint8Array.from(atob(p.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)),draw='q 595 0 0 842 0 0 cm /I Do Q';
+obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
+obj(n+1,'<</Length '+draw.length+'>>',enc.encode(draw));
+obj(n+2,'<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>',jpg)});
+const x=len,count=3+pages.length*3;add('xref\n0 '+count+'\n0000000000 65535 f \n');
+for(let n=1;n<count;n++)add(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+add('trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+const url=URL.createObjectURL(new Blob(parts,{type:'application/pdf'})),link=document.createElement('a');link.href=url;link.download=name;link.textContent='Tap here if '+name+' did not download';
+const msg=document.getElementById('bMsg');msg.textContent='';msg.appendChild(link);link.click()}
 </script>
 </body></html>
