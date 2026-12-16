@@ -474,7 +474,7 @@ const f=(i,l,v,x='')=>`<div class="field"><label for="${i}">${l}</label><input i
 m.style.width='min(640px,100%)';m.style.maxHeight='92vh';m.style.overflowY='auto';
 m.innerHTML=`<div class="modalhead"><h3>🧾 Bill · ${j.id} · ${j.vehicle}</h3><button class="close" onclick="closeModal()" aria-label="Close">✕</button></div>
 <p class="muted">${partsErr?'⚠ Spare parts could not be loaded. Fix that before billing.':n+' spare part(s) will be added automatically.'} Enter all prices before VAT.</p>
-<div class="formgrid">${f('bService','Service / labour charge (AED)',d.service,'type="number" min="0" step=".01"')}${f('bDate','Date of service',d.supply||new Date().toLocaleDateString('en-CA'),'type="date"')}${f('bCAddr','Customer address',d.caddr)}${f('bCTrn','Customer TRN (companies only)',d.ctrn,'inputmode="numeric"')}<div class="field"><label for="bPay">Mode of payment * (Card / Credit: 2% off)</label><select id="bPay">${['','Cash','Card','Bank transfer','Cheque','Credit (pay later)'].map(o=>`<option value="${o}" ${d.pay===o?'selected':''}>${o||'Choose'}</option>`).join('')}</select></div></div>
+<div class="formgrid">${f('bService','Service / labour charge (AED)',d.service,'type="number" min="0" step=".01"')}${f('bDate','Date of service',d.supply||new Date().toLocaleDateString('en-CA'),'type="date"')}${f('bCAddr','Customer address',d.caddr)}${f('bCTrn','Customer TRN (companies only)',d.ctrn,'inputmode="numeric"')}<div class="field"><label for="bPay">Mode of payment *</label><select id="bPay">${['','Cash','Card','Bank transfer','Cheque','Credit (pay later)'].map(o=>`<option value="${o}" ${d.pay===o?'selected':''}>${o||'Choose'}</option>`).join('')}</select></div></div>
 <h4>Other items</h4><div id="bOther"></div><button type="button" class="btn light" onclick="billRow()">＋ Add item</button>
 <h4>Your business details</h4><label style="display:flex;gap:8px;margin-bottom:10px"><input type="checkbox" id="bVat" ${b.vat===false?'':'checked'}> VAT registered (add 5% VAT)</label>
 <div class="formgrid">${f('bTrn','Your TRN (15 digits)',b.trn,'inputmode="numeric"')}${f('bAddr','Workshop address',b.addr)}${f('bPhone','Phone',b.phone)}</div>
@@ -508,8 +508,7 @@ txt(vat?'TAX INVOICE':'INVOICE',1170,100,{b:1,s:44,r:1,c:'#d6000f'});
 y=290;const put=(t,o={})=>wrap(t,1100).forEach(l=>{txt(l,70,y,o);y+=30});
 put('Maxway Auto Care LLC',{b:1});put(addr);if(bv('bPhone'))put(bv('bPhone'));if(vat)put('TRN: '+trn);
 y+=20;put('Bill to: '+j.name,{b:1});if(bv('bCAddr'))put(bv('bCAddr'));put(j.phone||'');if(ctrn)put('TRN: '+ctrn);put('Vehicle: '+j.vehicle+' '+j.plate);
-const pay=bv('bPay');if(pay==='Card'||pay==='Credit (pay later)')lines.push(['Discount 2% ('+pay+')',1,-r2(lines.reduce((n,l)=>n+r2(l[2]),0)*.02)]);
-header();let net=0,tax=0;
+const pay=bv('bPay');header();let net=0,tax=0;
 lines.forEach(([d,q,t])=>{const am=r2(t),v=vat?r2(am*.05):0;net+=am;tax+=v;const w=wrap(d,vat?520:620,20);
 if(y+w.length*28>1560){page();header()}
 y+=34;const vals=vat?[q,c(am/q),c(am),c(v),c(am+v)]:[q,c(am/q),c(am)];vals.forEach((x,i)=>txt(String(x),cols[i][0],y,{r:1,s:20}));
@@ -518,7 +517,8 @@ const tot=(l,v,b)=>{y+=40;txt(l,880,y,{r:1,b});txt('AED '+c(v),1170,y,{r:1,b})};
 if(vat){tot('Total excl. VAT',net);tot('VAT 5%',tax)}tot('Total payable',net+tax,1);
 y+=50;txt('Mode of payment: '+bv('bPay'),70,y,{b:1});
 y+=50;txt('Thank you for choosing Maxway Auto Care.',70,y);
-saveBill(pages,no+'.pdf')}
+saveBill(pages,no+'.pdf');
+if(pay==='Card'||pay==='Credit (pay later)'){const total=r2(net+tax),fee=r2(total*.02),note=document.createElement('div');note.style.cssText='padding:10px;margin-bottom:10px;border:2px solid #d6000f;border-radius:8px';note.textContent='Only for you (not on the bill): customer pays AED '+c(total)+'. 2% charge: AED '+c(fee)+'. You receive AED '+c(r2(total-fee))+'.';document.getElementById('bMsg').prepend(note)}}
 function saveBill(pages,name){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
 const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
 const obj=(n,body,bin)=>{offs[n]=len;add(n+' 0 obj\n'+body);if(bin){add('\nstream\n');add(bin);add('\nendstream')}add('\nendobj\n')};
