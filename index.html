@@ -349,7 +349,7 @@ function applyLang(){
 function commPct(){try{const v=parseFloat(localStorage.getItem('mw_comm_pct'));if(isFinite(v)&&v>=0&&v<=100)return v}catch(e){}return 30}
 function setCommPct(v){v=parseFloat(v);if(!isFinite(v)||v<0||v>100){toast(t('badRate'));document.getElementById('commPct').value=commPct();return}try{localStorage.setItem('mw_comm_pct',v)}catch(e){}toast(t('rateSet',v))}
 const pN=v=>Number(v||0);
-function pCalc(p){const cost=pN(p.quantity)*pN(p.unit_cost),comm=p.required?cost*pN(p.commission_pct)/100:0;return{cost,comm,total:cost+comm}}
+function pCalc(p){const cost=pN(p.quantity)*pN(p.unit_cost),comm=p.required?(p.commission_amount!=null?pN(p.commission_amount):cost*pN(p.commission_pct)/100):0;return{cost,comm,total:cost+comm}}
 function pSum(l){return l.reduce((a,p)=>{const c=pCalc(p);a.n++;a.cost+=c.cost;a.comm+=c.comm;a.total+=c.total;return a},{n:0,cost:0,comm:0,total:0})}
 function jobBy(id){return jobs.find(j=>j.dbId===id)}
 function fmtDay(d){return d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—'}
@@ -377,7 +377,9 @@ function openParts(id){
 <div class="field"><label>${t('fQty')}</label><input id="pfQty" type="number" min="0.01" step="any" value="1" required oninput="pfPreview()"></div>
 <div class="field"><label>${t('fUnit')}</label><input id="pfCost" type="number" min="0" step=".01" required oninput="pfPreview()"></div>
 <div class="field"><label>${t('fDate')}</label><input id="pfDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-<div class="field"><label>${t('fPct')}</label><input id="pfPct" type="number" min="0" max="100" step=".01" value="${commPct()}" oninput="pfPreview()"></div>
+<div class="field"><label for="pfType">Commission type</label><select id="pfType" onchange="pfMode()"><option value="pct">Percentage (%)</option><option value="amt">Custom amount (AED)</option></select></div>
+<div class="field" id="pfAmtBox" style="display:none"><label for="pfAmt">Commission amount (AED, whole purchase)</label><input id="pfAmt" type="number" min="0" step=".01" oninput="pfPreview()"></div>
+<div class="field" id="pfPctBox"><label>${t('fPct')}</label><input id="pfPct" type="number" min="0" max="100" step=".01" value="${commPct()}" oninput="pfPreview()"></div>
 <div class="field full"><label style="display:flex;gap:8px;align-items:center"><input id="pfReq" type="checkbox" checked style="width:auto" onchange="pfPreview()"> ${t('fReq')}</label></div>
 <div class="field full"><label>${t('fNotes')}</label><input id="pfNotes" placeholder="${t('fOpt')}"></div></div>
 <div id="pfPrev" style="margin-top:12px;font-weight:700"></div>
@@ -386,10 +388,12 @@ function openParts(id){
 function renderPartsModal(){
   const l=partsByJob[partOpenJob]||[],s=pSum(l),sum=document.getElementById('pmSum'),rows=document.getElementById('pmRows');if(!sum||!rows)return;
   sum.innerHTML=`<div><small>${t('sPurch')}</small><b>${s.n}</b></div><div><small>${t('sCost')}</small><b>${money(s.cost)}</b></div><div><small>${t('sComm')}</small><b style="color:var(--brand)">${money(s.comm)}</b></div><div><small>${t('sBill')}</small><b>${money(s.total)}</b></div>`;
-  rows.innerHTML=l.map(p=>{const c=pCalc(p);return `<tr><td>${fmtDay(p.purchase_date)}</td><td><b>${esc(p.part_name)}</b><div class="muted">${esc(p.part_number||'')}</div>${p.required?'':'<span class="pill blue">'+t('noComm')+'</span>'}</td><td>${esc(p.supplier||'—')}<div class="muted">${esc(p.invoice_no||'')}</div></td><td>${pN(p.quantity)}</td><td>${money(p.unit_cost)}</td><td>${money(c.cost)}</td><td>${p.required?money(c.comm)+'<div class="muted">'+pN(p.commission_pct)+'%</div>':'—'}</td><td><b>${money(c.total)}</b></td><td><button class="btn light" onclick="delPart(${p.id})">${t('del')}</button></td></tr>`}).join('')||`<tr><td colspan="9" class="empty">${t('emptyMod')}</td></tr>`}
-function pfPreview(){const q=pN(pfQty.value),c=pN(pfCost.value),r=pfReq.checked,pc=pN(pfPct.value),cost=q*c,comm=r?cost*pc/100:0;pfPrev.textContent=t('prev',money(cost),money(comm),pc,money(cost+comm),r)}
+  rows.innerHTML=l.map(p=>{const c=pCalc(p);return `<tr><td>${fmtDay(p.purchase_date)}</td><td><b>${esc(p.part_name)}</b><div class="muted">${esc(p.part_number||'')}</div>${p.required?'':'<span class="pill blue">'+t('noComm')+'</span>'}</td><td>${esc(p.supplier||'—')}<div class="muted">${esc(p.invoice_no||'')}</div></td><td>${pN(p.quantity)}</td><td>${money(p.unit_cost)}</td><td>${money(c.cost)}</td><td>${p.required?money(c.comm)+'<div class="muted">'+(p.commission_amount!=null?'custom':pN(p.commission_pct)+'%')+'</div>':'—'}</td><td><b>${money(c.total)}</b></td><td><button class="btn light" onclick="delPart(${p.id})">${t('del')}</button></td></tr>`}).join('')||`<tr><td colspan="9" class="empty">${t('emptyMod')}</td></tr>`}
+function pfMode(){const a=pfType.value==='amt';pfAmtBox.style.display=a?'':'none';pfPctBox.style.display=a?'none':'';pfPreview()}
+function pfPreview(){const q=pN(pfQty.value),c=pN(pfCost.value),r=pfReq.checked,pc=pN(pfPct.value),cost=q*c,a=pfType.value==='amt',comm=r?(a?pN(pfAmt.value):cost*pc/100):0;pfPrev.textContent=a&&r?'Cost '+money(cost)+' + commission '+money(comm)+' = customer price '+money(cost+comm):t('prev',money(cost),money(comm),pc,money(cost+comm),r)}
 async function savePart(e){e.preventDefault();const j=jobBy(partOpenJob);if(!j)return;const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
   const row={job_id:j.dbId,part_name:pfName.value.trim(),part_number:pfNo.value.trim()||null,supplier:pfSup.value.trim()||null,invoice_no:pfInv.value.trim()||null,quantity:pN(pfQty.value),unit_cost:pN(pfCost.value),purchase_date:pfDate.value||undefined,required:pfReq.checked,commission_pct:pN(pfPct.value),notes:pfNotes.value.trim()||null};
+  if(pfType.value==='amt'){row.commission_amount=pN(pfAmt.value);row.commission_pct=0}
   const{error}=await sb.from('job_parts').insert(row);btn.disabled=false;if(error){toast(t('notSaved')+error.message);return}
   ['pfName','pfNo','pfCost','pfNotes'].forEach(id=>document.getElementById(id).value='');pfQty.value=1;pfReq.checked=true;
   toast(t('saved'));await loadParts();pfPreview();pfName.focus()}
@@ -404,7 +408,7 @@ function renderPartsPage(){
   const hit=p=>{const j=jobBy(p.job_id);if(!j)return false;return (j.id+j.name+j.vehicle+j.plate+p.part_name+(p.part_number||'')+(p.supplier||'')+(p.invoice_no||'')).toLowerCase().includes(q)};
   const list=partsAll.filter(hit),groups={};list.forEach(p=>(groups[p.job_id]=groups[p.job_id]||[]).push(p));
   partsByVehicle.innerHTML=jobs.filter(j=>groups[j.dbId]).map(j=>{const s=pSum(groups[j.dbId]);return `<tr><td><b>${j.id}</b><div class="muted">${j.date}</div></td><td>${j.vehicle}<div class="muted">${j.plate}</div></td><td>${j.name}</td><td>${s.n}</td><td>${money(s.cost)}</td><td>${money(s.comm)}</td><td><b>${money(s.total)}</b></td><td><button class="btn light" onclick="openParts(${j.dbId})">${t('viewAdd')}</button></td></tr>`}).join('')||`<tr><td colspan="8" class="empty">${t('emptyVeh')}</td></tr>`;
-  partsRecords.innerHTML=list.map(p=>{const j=jobBy(p.job_id),c=pCalc(p);return `<tr><td>${fmtDay(p.purchase_date)}</td><td><b>${j.id}</b><div class="muted">${j.vehicle} ${j.plate}</div></td><td><b>${esc(p.part_name)}</b><div class="muted">${esc(p.part_number||'')}</div></td><td>${esc(p.supplier||'—')}<div class="muted">${esc(p.invoice_no||'')}</div></td><td>${pN(p.quantity)}</td><td>${money(p.unit_cost)}</td><td>${money(c.cost)}</td><td>${p.required?money(c.comm)+'<div class="muted">'+pN(p.commission_pct)+'%</div>':'—'}</td><td><b>${money(c.total)}</b></td><td>${p.required?'<span class="pill green">'+t('req')+'</span>':'<span class="pill blue">'+t('noComm')+'</span>'}</td></tr>`}).join('')||`<tr><td colspan="10" class="empty">${t('emptyRec')}</td></tr>`}
+  partsRecords.innerHTML=list.map(p=>{const j=jobBy(p.job_id),c=pCalc(p);return `<tr><td>${fmtDay(p.purchase_date)}</td><td><b>${j.id}</b><div class="muted">${j.vehicle} ${j.plate}</div></td><td><b>${esc(p.part_name)}</b><div class="muted">${esc(p.part_number||'')}</div></td><td>${esc(p.supplier||'—')}<div class="muted">${esc(p.invoice_no||'')}</div></td><td>${pN(p.quantity)}</td><td>${money(p.unit_cost)}</td><td>${money(c.cost)}</td><td>${p.required?money(c.comm)+'<div class="muted">'+(p.commission_amount!=null?'custom':pN(p.commission_pct)+'%')+'</div>':'—'}</td><td><b>${money(c.total)}</b></td><td>${p.required?'<span class="pill green">'+t('req')+'</span>':'<span class="pill blue">'+t('noComm')+'</span>'}</td></tr>`}).join('')||`<tr><td colspan="10" class="empty">${t('emptyRec')}</td></tr>`}
 function exportParts(){if(!partsAll.length){toast(t('noExport'));return}
   const dec=x=>String(x??'').replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(c));
   const cell=v=>{let x=dec(v);if(/^[=+\-@]/.test(x)&&!/^\+[\d ]+$/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
@@ -470,7 +474,7 @@ const f=(i,l,v,x='')=>`<div class="field"><label for="${i}">${l}</label><input i
 m.style.width='min(640px,100%)';m.style.maxHeight='92vh';m.style.overflowY='auto';
 m.innerHTML=`<div class="modalhead"><h3>🧾 Bill · ${j.id} · ${j.vehicle}</h3><button class="close" onclick="closeModal()" aria-label="Close">✕</button></div>
 <p class="muted">${partsErr?'⚠ Spare parts could not be loaded. Fix that before billing.':n+' spare part(s) will be added automatically.'} Enter all prices before VAT.</p>
-<div class="formgrid">${f('bService','Service / labour charge (AED)',d.service,'type="number" min="0" step=".01"')}${f('bDate','Date of service',d.supply||new Date().toLocaleDateString('en-CA'),'type="date"')}${f('bCAddr','Customer address',d.caddr)}${f('bCTrn','Customer TRN (companies only)',d.ctrn,'inputmode="numeric"')}<div class="field"><label for="bPay">Mode of payment *</label><select id="bPay">${['','Cash','Card','Bank transfer','Cheque','Credit (pay later)'].map(o=>`<option value="${o}" ${d.pay===o?'selected':''}>${o||'Choose'}</option>`).join('')}</select></div></div>
+<div class="formgrid">${f('bService','Service / labour charge (AED)',d.service,'type="number" min="0" step=".01"')}${f('bDate','Date of service',d.supply||new Date().toLocaleDateString('en-CA'),'type="date"')}${f('bCAddr','Customer address',d.caddr)}${f('bCTrn','Customer TRN (companies only)',d.ctrn,'inputmode="numeric"')}<div class="field"><label for="bPay">Mode of payment * (Card / Credit: 2% off)</label><select id="bPay">${['','Cash','Card','Bank transfer','Cheque','Credit (pay later)'].map(o=>`<option value="${o}" ${d.pay===o?'selected':''}>${o||'Choose'}</option>`).join('')}</select></div></div>
 <h4>Other items</h4><div id="bOther"></div><button type="button" class="btn light" onclick="billRow()">＋ Add item</button>
 <h4>Your business details</h4><label style="display:flex;gap:8px;margin-bottom:10px"><input type="checkbox" id="bVat" ${b.vat===false?'':'checked'}> VAT registered (add 5% VAT)</label>
 <div class="formgrid">${f('bTrn','Your TRN (15 digits)',b.trn,'inputmode="numeric"')}${f('bAddr','Workshop address',b.addr)}${f('bPhone','Phone',b.phone)}</div>
@@ -504,6 +508,7 @@ txt(vat?'TAX INVOICE':'INVOICE',1170,100,{b:1,s:44,r:1,c:'#d6000f'});
 y=290;const put=(t,o={})=>wrap(t,1100).forEach(l=>{txt(l,70,y,o);y+=30});
 put('Maxway Auto Care LLC',{b:1});put(addr);if(bv('bPhone'))put(bv('bPhone'));if(vat)put('TRN: '+trn);
 y+=20;put('Bill to: '+j.name,{b:1});if(bv('bCAddr'))put(bv('bCAddr'));put(j.phone||'');if(ctrn)put('TRN: '+ctrn);put('Vehicle: '+j.vehicle+' '+j.plate);
+const pay=bv('bPay');if(pay==='Card'||pay==='Credit (pay later)')lines.push(['Discount 2% ('+pay+')',1,-r2(lines.reduce((n,l)=>n+r2(l[2]),0)*.02)]);
 header();let net=0,tax=0;
 lines.forEach(([d,q,t])=>{const am=r2(t),v=vat?r2(am*.05):0;net+=am;tax+=v;const w=wrap(d,vat?520:620,20);
 if(y+w.length*28>1560){page();header()}
