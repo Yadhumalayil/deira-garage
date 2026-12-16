@@ -518,7 +518,7 @@ if(vat){tot('Total excl. VAT',net);tot('VAT 5%',tax)}tot('Total payable',net+tax
 y+=50;txt('Mode of payment: '+bv('bPay'),70,y,{b:1});
 y+=50;txt('Thank you for choosing Maxway Auto Care.',70,y);
 saveBill(pages,no+'.pdf');
-if(pay==='Card'||pay==='Credit (pay later)'){const total=r2(net+tax),fee=r2(total*.02),note=document.createElement('div');note.style.cssText='padding:10px;margin-bottom:10px;border:2px solid #d6000f;border-radius:8px';note.textContent='Only for you (not on the bill): customer pays AED '+c(total)+'. 2% charge: AED '+c(fee)+'. You receive AED '+c(r2(total-fee))+'.';document.getElementById('bMsg').prepend(note)}}
+if(pay==='Card'||pay==='Credit (pay later)'){const total=r2(net+tax),fee=r2(total*.02),note=document.createElement('details');note.style.cssText='margin-bottom:10px;font-weight:400';note.innerHTML='<summary>Owner only</summary>2% card charge: AED '+c(fee)+'. You receive AED '+c(r2(total-fee))+'.';document.getElementById('bMsg').prepend(note)}}
 function saveBill(pages,name){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
 const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
 const obj=(n,body,bin)=>{offs[n]=len;add(n+' 0 obj\n'+body);if(bin){add('\nstream\n');add(bin);add('\nendstream')}add('\nendobj\n')};
