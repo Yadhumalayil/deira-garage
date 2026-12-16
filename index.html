@@ -317,7 +317,7 @@ document.querySelector('#dashboard .eyebrow').textContent=now.toLocaleDateString
 
 /* ===== Spare parts purchases (table: job_parts) · English / Malayalam ===== */
 var partsByJob={},partsAll=[],partsErr='',partOpenJob=null;
-var LANG=(function(){try{return localStorage.getItem('mw_lang')||'ml'}catch(e){return 'ml'}})();
+var LANG=(function(){try{return localStorage.getItem('mw_lang')||'en'}catch(e){return 'en'}})();
 const I18N={
 en:{nav:'Spare Parts Purchases',title:'Spare Parts Purchases',eyebrow:'PURCHASES & COMMISSION',sub:'Record parts bought for each vehicle. Required parts add a commission to the customer price.',
  pick:'Add purchase for vehicle…',add:'＋ Add purchase',stCost:'Purchase cost',stCostF:'What we paid suppliers',stComm:'Commission earned',stCommF:'On required parts',stBill:'Billed to customers',stBillF:'Cost + commission',stCnt:'Parts purchased',veh:n=>n+(n===1?' vehicle':' vehicles'),
