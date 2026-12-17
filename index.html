@@ -587,13 +587,18 @@ put('Maxway Auto Care LLC',{b:1});put(addr);if(bv('bPhone'))put(bv('bPhone'));if
 y+=20;put('Bill to: '+j.name,{b:1});if(bv('bCAddr'))put(bv('bCAddr'));put(j.phone||'');if(ctrn)put('TRN: '+ctrn);put('Vehicle: '+j.vehicle+' '+j.plate);
 const pay=bv('bPay');header();let net=0,tax=0;
 lines.forEach(([d,q,t])=>{const am=r2(t),v=vat?r2(am*.05):0;net+=am;tax+=v;const w=wrap(d,vat?520:620,20);
-if(y+w.length*28>1560){page();header()}
+if(y+w.length*28>1460){page();header()}
 y+=34;const vals=vat?[q,c(am/q),c(am),c(v),c(am+v)]:[q,c(am/q),c(am)];vals.forEach((x,i)=>txt(String(x),cols[i][0],y,{r:1,s:20}));
 w.forEach((l,i)=>txt(l,70,y+i*28,{s:20}));y+=(w.length-1)*28+14;line()});
+if(y>1200){page()}
 const tot=(l,v,b)=>{y+=40;txt(l,880,y,{r:1,b});txt('AED '+c(v),1170,y,{r:1,b})};
 if(vat){tot('Total excl. VAT',net);tot('VAT 5%',tax)}tot('Total payable',net+tax,1);
 y+=50;txt('Mode of payment: '+bv('bPay'),70,y,{b:1});
 y+=50;txt('Thank you for choosing Maxway Auto Care.',70,y);
+pages.forEach((pg,i)=>{g=pg.getContext('2d');g.fillStyle='#d6000f';g.fillRect(70,1540,1100,4);
+const hh=420*(billHead.naturalHeight/billHead.naturalWidth||.186);g.drawImage(billHead,410,1564,420,hh);
+g.font='20px Arial';g.fillStyle='#444';g.textAlign='center';g.fillText(addr,620,1692,1100);
+g.fillText([bv('bPhone')&&'Phone: '+bv('bPhone'),vat&&'TRN: '+trn,pages.length>1&&'Page '+(i+1)+' of '+pages.length].filter(Boolean).join('   |   '),620,1722,1100)});
 saveBill(pages,no+'.pdf');
 saveSale({job_id:billJob,bill_no:no,issued_date:issued,pay_mode:pay,total:r2(net+tax),vat:r2(tax),parts_cost:r2((partsByJob[billJob]||[]).reduce((n,p)=>n+pCalc(p).cost,0)),card_fee:pay==='Card'||pay==='Credit card'?r2(r2(net+tax)*.02):0});
 if(pay==='Card'||pay==='Credit card'){const total=r2(net+tax),fee=r2(total*.02),note=document.createElement('details');note.style.cssText='margin-bottom:10px;font-weight:400';note.innerHTML='<summary>Owner only</summary>2% card charge: AED '+c(fee)+'. You receive AED '+c(r2(total-fee))+'.';document.getElementById('bMsg').prepend(note)}}
