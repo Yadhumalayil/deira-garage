@@ -68,6 +68,7 @@ img.logo,.hero img.logo{border-radius:0!important;background:transparent!importa
 .mw-l::after{content:"";position:absolute;inset:0;-webkit-mask:var(--img) center/contain no-repeat;mask:var(--img) center/contain no-repeat;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:300% 100%;background-position:150% 0;animation:mwSheen 4.8s ease-in-out 1.8s infinite}
 .mw-front::after{animation-delay:1.65s}
 .mw3d::after{content:"";position:absolute;left:18%;right:18%;bottom:-10px;height:10px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.28),transparent 70%);filter:blur(3px);animation:mwShadow 7s ease-in-out 1.4s infinite;opacity:0;animation-fill-mode:both}
+.mw-front,.mw-back{filter:none!important}.mw-front{animation:none!important}.mw3d::after{display:none!important}.hero{background:#fff!important}
 @keyframes mwIn{0%{opacity:0;transform:translateZ(-320px) rotateY(-220deg) rotateX(25deg) scale(.45)}55%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes mwFloat{0%,100%{transform:translateY(0) rotateY(-7deg) rotateX(2deg)}50%{transform:translateY(-7px) rotateY(7deg) rotateX(-2deg)}}
 @keyframes mwSpin{to{transform:rotateY(360deg)}}
