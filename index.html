@@ -215,7 +215,7 @@ html[data-lang=en] .pm-sum small{text-transform:uppercase}
  <div class="activityrow"><span class="acticon">✓</span><div><b>Job completed</b><small>Nissan Altima · DG-2081 · 1 hr ago</small></div></div>
  </div></div></div>
  <div class="panel"><div class="panelhead"><div><h3>Priority job cards</h3><div class="sub">Current work in progress</div></div><button class="btn light" onclick="showPage('jobs')">View all →</button></div><div class="tablewrap"><table><thead><tr><th>Job ID</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Assigned to</th><th>Status</th><th>Estimate</th></tr></thead><tbody id="recentJobs"></tbody></table></div></div>
- <div class="panel"><div class="panelhead"><h3>Workshop video</h3></div><div style="padding:0 16px 16px"><video id="wsVideo" src="workshop.mp4" poster="workshop-poster.jpg" autoplay muted loop playsinline preload="metadata" onclick="this.paused?this.play():this.pause()" aria-label="Maxway Auto Care workshop video" style="display:block;width:100%;max-width:420px;margin:0 auto;border-radius:16px;background:#08080a;aspect-ratio:720/1022;object-fit:cover;box-shadow:0 14px 36px #1114182b"></video></div></div>
+ <div class="panel"><div class="panelhead"><h3>Workshop video</h3></div><div style="padding:0 16px 16px"><video id="wsVideo" src="workshop.mp4" poster="workshop-poster.jpg" autoplay muted loop playsinline preload="metadata" onclick="this.paused?this.play():this.pause()" aria-label="Maxway Auto Care workshop video" style="display:block;width:100%;max-width:100%;margin:0 auto;border-radius:16px;background:#08080a;aspect-ratio:1280/732;object-fit:cover;box-shadow:0 14px 36px #1114182b"></video></div></div>
  <div class="footnote">Job cards are live. Revenue, activity and other figures are still sample data.</div>
 </section>
 <section class="page" id="newjob"><div class="welcome"><div><div class="eyebrow">SERVICE INTAKE</div><h1>Create a Job Card</h1><p>Capture customer, vehicle, complaint and repair details.</p></div></div>
@@ -679,5 +679,20 @@ body th{background:#f8f9fb!important;color:#6b7080!important}body td{border-colo
 body .modal{border-radius:20px!important;border:0!important;box-shadow:0 30px 80px #0006!important}
 body .staticon{background:#fdecee!important;color:#d6000f!important;border-radius:12px!important}
 body h1,body h2,body h3{font-family:Manrope,sans-serif;letter-spacing:-.01em}
+</style>
+<style id="laptop">
+@media (min-width:1100px){
+.wrap{max-width:1680px;padding:26px 40px 50px}
+#dashboard.active{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start}
+#dashboard>*{margin:0!important;min-width:0}
+#dashboard>.welcome{grid-column:1/-1;order:1}#dashboard>.stats{grid-column:1/-1;order:2}
+#dashboard>.panel:first-child{grid-column:span 4;order:3}#dashboard>.cols{grid-column:span 8;order:3}
+#dashboard>.panel:has(#wsVideo){grid-column:span 6;order:4}#dashboard>.panel:not(:first-child):not(:has(#wsVideo)){grid-column:span 6;order:4}
+#dashboard>.hero{grid-column:1/-1;order:5;padding:18px 32px!important;min-height:0}#dashboard>.hero .mw3d,#dashboard>.hero img{width:96px!important;max-height:96px}#dashboard>.hero h2{font-size:26px}
+#dashboard>.footnote{grid-column:1/-1;order:6}
+section.page .formgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media (min-width:1700px){html{zoom:1.08}}
 </style>
 </body></html>
