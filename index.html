@@ -337,7 +337,6 @@ const cell=v=>{let t=String(v??'').replace(/&#(\d+);/g,(m,c)=>String.fromCharCod
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[keys,...jobs.map(j=>keys.map(k=>j[k]))].map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv'}));a.download='maxway-autocare-jobs.csv';a.click()}
 const now=new Date(),h=now.getHours();
 greet.textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Maxway Auto Care';
-document.querySelector('#dashboard .eyebrow').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 
 /* ===== Spare parts purchases (table: job_parts) ===== */
 var partsByJob={},partsAll=[],partsErr='',partOpenJob=null;
