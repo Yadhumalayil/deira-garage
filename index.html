@@ -592,7 +592,7 @@ const cols=vat?[[690,'Qty'],[800,'Unit price'],[920,'Amount'],[1060,'VAT 5%'],[1
 const header=()=>{y+=34;txt('Description',70,y,{b:1,s:20});cols.forEach(k=>txt(k[1],k[0],y,{b:1,s:20,r:1}));y+=14;line()};
 const page=()=>{cv=document.createElement('canvas');cv.width=1240;cv.height=1754;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);pages.push(cv);y=70};
 page();
-const hh=1100*(billHead.naturalHeight/billHead.naturalWidth||.2);g.drawImage(billHead,70,40,1100,hh);const top=40+hh;
+const hh=560*(billHead.naturalHeight/billHead.naturalWidth||.186);g.drawImage(billHead,70,60,560,hh);const top=40+hh;
 txt(vat?'TAX INVOICE':'INVOICE',1170,top+70,{b:1,s:44,r:1,c:'#d6000f'});
 ['Invoice no: '+no,'Issue date: '+fmtDay(issued),'Date of service: '+fmtDay(bv('bDate')),'Job card: '+j.id].forEach((t,i)=>txt(t,1170,top+110+i*32,{r:1}));
 y=top+70;const put=(t,o={})=>wrap(t,1100).forEach(l=>{txt(l,70,y,o);y+=30});
@@ -609,7 +609,7 @@ if(vat){tot('Total excl. VAT',net);tot('VAT 5%',tax)}tot('Total payable',net+tax
 y+=50;txt('Mode of payment: '+bv('bPay'),70,y,{b:1});
 y+=50;txt('Thank you for choosing Maxway Auto Care.',70,y);
 pages.forEach((pg,i)=>{g=pg.getContext('2d');g.fillStyle='#d6000f';g.fillRect(70,1540,1100,4);
-const hh=420*(billHead.naturalHeight/billHead.naturalWidth||.186);g.drawImage(billHead,410,1564,420,hh);
+const hh=300*(billHead.naturalHeight/billHead.naturalWidth||.186);g.drawImage(billHead,470,1580,300,hh);
 g.font='20px Arial';g.fillStyle='#444';g.textAlign='center';g.fillText(addr,620,1692,1100);
 g.fillText([bv('bPhone')&&'Phone: '+bv('bPhone'),vat&&'TRN: '+trn,pages.length>1&&'Page '+(i+1)+' of '+pages.length].filter(Boolean).join('   |   '),620,1722,1100)});
 saveBill(pages,no+'.pdf');
@@ -771,7 +771,7 @@ const wrap=(t,w)=>{g.font='22px Arial';const out=[''];for(const word of String(t
 const line=()=>{g.strokeStyle='#bbb';g.beginPath();g.moveTo(70,y);g.lineTo(1170,y);g.stroke()};
 const page=()=>{cv=document.createElement('canvas');cv.width=1240;cv.height=1754;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);pages.push(cv);y=70};
 const header=()=>{y+=34;txt('Description',70,y,{b:1});txt('Qty',780,y,{b:1,r:1});txt('Unit price',960,y,{b:1,r:1});txt('Amount',1170,y,{b:1,r:1});y+=14;line()};
-page();const hh=1100*(billHead.naturalHeight/billHead.naturalWidth||.2);g.drawImage(billHead,70,40,1100,hh);const top=40+hh;
+page();const hh=560*(billHead.naturalHeight/billHead.naturalWidth||.186);g.drawImage(billHead,70,60,560,hh);const top=40+hh;
 txt('QUOTATION',1170,top+70,{b:1,s:44,r:1,c:'#d6000f'});['No: '+no,'Date: '+now.toLocaleDateString('en-GB'),'Valid for '+(Number(qDays.value)||15)+' days'].forEach((t,i)=>txt(t,1170,top+110+i*32,{r:1}));
 y=top+70;const put=(t,o={})=>wrap(t,700).forEach(l=>{txt(l,70,y,o);y+=30});
 put('Maxway Auto Care LLC',{b:1});put(biz.addr);put('Phone: '+biz.phone);if(vm!=='no')put('TRN: '+biz.trn);
