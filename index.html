@@ -208,7 +208,7 @@ html[data-lang=en] .pm-sum small{text-transform:uppercase}
 <div class="panel" style="margin-bottom:16px"><div class="panelhead"><h3>Revenue &amp; profit</h3><div class="filters"><button class="btn light" data-p="day" onclick="loadSales('day')">Today</button><button class="btn light" data-p="week" onclick="loadSales('week')">This week</button><button class="btn light" data-p="month" onclick="loadSales('month')">This month</button></div></div><div id="salesBox" style="padding:16px">Loading…</div></div>
  <div class="welcome"><div><h1><span id="greet">Welcome, Maxway Auto Care</span></h1><p>Your workshop at a glance. Tap a button above to start.</p></div><div class="actions"><button class="btn outline" onclick="exportJobs()">⇩ Export</button><button class="btn primary" onclick="showPage('newjob')">＋ New Job Card</button></div></div>
  <div class="road" aria-hidden="true"><span style="animation-delay:-0.0s"><svg viewBox="0 0 164 80" aria-hidden="true"><path d="M6 62V38h66V16h42l14 22 30 6v18Z" fill="#fd0015" stroke="#111111" stroke-width="3" stroke-linejoin="round"/><path d="M80 23h30l10 15H80Z" fill="#d6dadf" stroke="#111111" stroke-width="2"/><circle cx="36" cy="62" r="14" fill="#111111"/><circle cx="36" cy="62" r="6" fill="#ffffff"/><circle cx="128" cy="62" r="14" fill="#111111"/><circle cx="128" cy="62" r="6" fill="#ffffff"/><circle cx="152" cy="46" r="4" fill="#f8c15c"/></svg></span><span style="animation-delay:-3.5s"><svg viewBox="0 0 164 80" aria-hidden="true"><path d="M8 62V22Q8 10 22 10h110q22 4 24 34v18Z" fill="#3a3a3e" stroke="#111111" stroke-width="3" stroke-linejoin="round"/><path d="M20 20h28v18H20ZM56 20h30v18H56ZM96 20h36l10 18H96Z" fill="#d6dadf" stroke="#111111" stroke-width="2"/><circle cx="36" cy="62" r="14" fill="#111111"/><circle cx="36" cy="62" r="6" fill="#ffffff"/><circle cx="128" cy="62" r="14" fill="#111111"/><circle cx="128" cy="62" r="6" fill="#ffffff"/><circle cx="152" cy="46" r="4" fill="#f8c15c"/></svg></span><span style="animation-delay:-7.0s"><svg viewBox="0 0 164 80" aria-hidden="true"><path d="M6 62V46q8-12 30-14Q56 10 90 12q24 2 40 22 26 4 28 16v12Z" fill="#fd0015" stroke="#111111" stroke-width="3" stroke-linejoin="round"/><path d="M50 32q14-14 36-14v14ZM94 18q16 2 26 14H94Z" fill="#d6dadf" stroke="#111111" stroke-width="2"/><circle cx="36" cy="62" r="14" fill="#111111"/><circle cx="36" cy="62" r="6" fill="#ffffff"/><circle cx="128" cy="62" r="14" fill="#111111"/><circle cx="128" cy="62" r="6" fill="#ffffff"/><circle cx="152" cy="46" r="4" fill="#f8c15c"/></svg></span><span style="animation-delay:-10.5s"><svg viewBox="0 0 164 80" aria-hidden="true"><path d="M10 62V30l14-14h50v22h66l14 8v16Z" fill="#2e2e32" stroke="#111111" stroke-width="3" stroke-linejoin="round"/><path d="M28 22h38v14H28Z" fill="#d6dadf" stroke="#111111" stroke-width="2"/><circle cx="36" cy="62" r="14" fill="#111111"/><circle cx="36" cy="62" r="6" fill="#ffffff"/><circle cx="128" cy="62" r="14" fill="#111111"/><circle cx="128" cy="62" r="6" fill="#ffffff"/><circle cx="152" cy="46" r="4" fill="#f8c15c"/></svg></span></div>
- <div class="panel" style="margin-bottom:16px"><div class="panelhead"><h3>Excel backup</h3></div><div style="padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:end"><label>From<br><input type="date" id="xlFrom" class="search"></label><label>To<br><input type="date" id="xlTo" class="search"></label><button class="btn primary" id="xlBtn" onclick="excelBackup()">⇩ Download Excel</button></div></div>
+ <div class="panel" style="margin-bottom:16px"><div class="panelhead"><h3>Excel backup</h3></div><div style="padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:end"><label>From<br><input type="date" id="xlFrom" class="search"></label><label>To<br><input type="date" id="xlTo" class="search"></label><button class="btn primary" id="xlBtn" onclick="excelBackup()">⇩ Download Excel</button><div id="xlMsg" role="status" style="width:100%;font-weight:700"></div></div></div>
 <div class="stats"><div class="stat"><div class="stathead">Cars in workshop</div><strong id="activeJobs">0</strong></div><div class="stat"><div class="stathead">Ready for delivery</div><strong id="readyJobs">0</strong></div><div class="stat"><div class="stathead">Completed jobs</div><strong id="doneJobs">0</strong></div><div class="stat"><div class="stathead">Customers</div><strong id="customerTotal">0</strong></div></div>
  <div class="panel"><div class="panelhead"><div><h3>Priority job cards</h3><div class="sub">Current work in progress</div></div><button class="btn light" onclick="showPage('jobs')">View all →</button></div><div class="tablewrap"><table><thead><tr><th>Job ID</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Assigned to</th><th>Status</th><th>Estimate</th></tr></thead><tbody id="recentJobs"></tbody></table></div></div>
  </section>
@@ -487,10 +487,10 @@ function openBill(id){const j=jobBy(id);if(!j)return;billJob=id;const b={trn:'10
 const f=(i,l,v,x='')=>`<div class="field"><label for="${i}">${l}</label><input id="${i}" value="${esc(v??'')}" ${x}></div>`;
 m.style.width='min(640px,100%)';m.style.maxHeight='92vh';m.style.overflowY='auto';
 m.innerHTML=`<div class="modalhead"><h3>🧾 Bill · ${j.id} · ${j.vehicle}</h3><button class="close" onclick="closeModal()" aria-label="Close">✕</button></div>
-<p class="muted">${partsErr?'⚠ Spare parts could not be loaded. Fix that before billing.':n+' spare part(s) will be added automatically.'} Enter all prices before VAT.</p>
-<div class="formgrid">${f('bService','Service / labour charge (AED)',d.service,'type="number" min="0" step=".01"')}${f('bDate','Date of service',d.supply||new Date().toLocaleDateString('en-CA'),'type="date"')}${f('bCAddr','Customer address',d.caddr)}${f('bCTrn','Customer TRN (companies only)',d.ctrn,'inputmode="numeric"')}<div class="field"><label for="bPay">Mode of payment *</label><select id="bPay">${['','Cash','Card','Bank transfer','Cheque','Credit card'].map(o=>`<option value="${o}" ${d.pay===o?'selected':''}>${o||'Choose'}</option>`).join('')}</select></div></div>
+<p class="muted">${partsErr?'⚠ Spare parts could not be loaded. Fix that before billing.':n+' spare part(s) will be added automatically.'} Choose below whether your prices include VAT.</p>
+<div class="formgrid">${f('bService','Service / labour charge (AED)',d.service,'type="number" min="0" step=".01"')}${f('bDate','Date of service',d.supply||new Date().toLocaleDateString('en-CA'),'type="date"')}${f('bCAddr','Customer address',d.caddr)}${f('bCTrn','Customer TRN (optional)',d.ctrn,'inputmode="numeric"')}<div class="field"><label for="bPay">Mode of payment *</label><select id="bPay">${['','Cash','Card','Bank transfer','Cheque','Credit card'].map(o=>`<option value="${o}" ${d.pay===o?'selected':''}>${o||'Choose'}</option>`).join('')}</select></div></div>
 <h4>Other items</h4><div id="bOther"></div><button type="button" class="btn light" onclick="billRow()">＋ Add item</button>
-<h4>Your business details</h4><label style="display:flex;gap:8px;margin-bottom:10px"><input type="checkbox" id="bVat" ${b.vat===false?'':'checked'}> VAT registered (add 5% VAT)</label>
+<div class="field"><label for="bIncl">Prices entered</label><select id="bIncl"><option value="">Exclude VAT (add 5%)</option><option value="1" ${d.incl?'selected':''}>Include VAT</option></select></div><h4>Your business details</h4><label style="display:flex;gap:8px;margin-bottom:10px"><input type="checkbox" id="bVat" ${b.vat===false?'':'checked'}> VAT registered (add 5% VAT)</label>
 <div class="formgrid">${f('bTrn','Your TRN (15 digits)',b.trn,'inputmode="numeric"')}${f('bAddr','Workshop address',b.addr)}${f('bPhone','Phone',b.phone)}</div>
 <div class="formactions"><button class="btn primary" type="button" onclick="makeBill()">⇩ Download bill (PDF)</button></div><div id="bMsg" role="status" style="margin-top:10px;font-weight:700"></div>`;
 (d.other||[]).forEach(o=>billRow(o[0],o[1]));modal.classList.add('show')}
@@ -566,7 +566,7 @@ if(service>0)lines.push(['Service / labour charge: '+j.service,1,service]);
 other.forEach(o=>lines.push([o[0],1,Number(o[1])]));
 if(!lines.length){toast('Add a service charge or item first');return}
 const old=bGet('mw_bill_'+billJob),issued=old.issued||new Date().toLocaleDateString('en-CA');
-bSet('mw_biz3',{vat,trn,addr,phone:bv('bPhone')});bSet('mw_bill_'+billJob,{service:bv('bService'),supply:bv('bDate'),caddr:bv('bCAddr'),ctrn,other,issued,pay:bv('bPay')});
+bSet('mw_biz3',{vat,trn,addr,phone:bv('bPhone')});bSet('mw_bill_'+billJob,{service:bv('bService'),supply:bv('bDate'),caddr:bv('bCAddr'),ctrn,other,issued,pay:bv('bPay'),incl:bv('bIncl')});
 const c=n=>n.toFixed(2),dec=x=>String(x??'').replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n)),no='INV-'+j.id.replace('DG-',''),pages=[];
 let cv,g,y;
 const txt=(t,x,yy,o={})=>{g.font=(o.b?'bold ':'')+(o.s||22)+'px Arial';g.fillStyle=o.c||'#111';g.textAlign=o.r?'right':'left';g.fillText(t,x,yy)};
@@ -583,7 +583,7 @@ y=top+70;const put=(t,o={})=>wrap(t,1100).forEach(l=>{txt(l,70,y,o);y+=30});
 put('Maxway Auto Care LLC',{b:1});put(addr);if(bv('bPhone'))put(bv('bPhone'));if(vat)put('TRN: '+trn);
 y+=20;put('Bill to: '+j.name,{b:1});if(bv('bCAddr'))put(bv('bCAddr'));put(j.phone||'');if(ctrn)put('TRN: '+ctrn);put('Vehicle: '+j.vehicle+' '+j.plate);
 const pay=bv('bPay');header();let net=0,tax=0;
-lines.forEach(([d,q,t])=>{const am=r2(t),v=vat?r2(am*.05):0;net+=am;tax+=v;const w=wrap(d,vat?520:620,20);
+lines.forEach(([d,q,t])=>{const inc=vat&&bv('bIncl')==='1',v=vat?r2(inc?r2(t)*5/105:r2(t)*.05):0,am=inc?r2(r2(t)-v):r2(t);net+=am;tax+=v;const w=wrap(d,vat?520:620,20);
 if(y+w.length*28>1460){page();header()}
 y+=34;const vals=vat?[q,c(am/q),c(am),c(v),c(am+v)]:[q,c(am/q),c(am)];vals.forEach((x,i)=>txt(String(x),cols[i][0],y,{r:1,s:20}));
 w.forEach((l,i)=>txt(l,70,y+i*28,{s:20}));y+=(w.length-1)*28+14;line()});
@@ -702,9 +702,9 @@ section.page .formgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 xlFrom.value=xlTo.value=new Date().toLocaleDateString('en-CA');
 async function excelBackup(){
 const from=xlFrom.value,to=xlTo.value;if(!from||!to||from>to){toast('Check the From and To dates');return}
-if(!window.XLSX){toast('Excel tool did not load. Check internet and reload.');return}
-xlBtn.disabled=true;
+xlBtn.disabled=true;xlMsg.textContent='Preparing Excel...';
 try{
+if(!window.XLSX)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';x.onload=ok;x.onerror=()=>no(new Error('Excel tool did not load'));document.head.appendChild(x)});
 const res=await Promise.all(['job_cards','bills','job_parts','company_expenses'].map(allRows));
 const bad=res.find(r=>r.error);if(bad)throw bad.error;
 const [J,B,P,E]=res.map(r=>r.data),day=v=>v?new Date(v).toLocaleDateString('en-CA'):'',inR=d=>d>=from&&d<=to,num=v=>Math.round((Number(v)||0)*100)/100;
@@ -719,6 +719,7 @@ add('Bills',[['Date','Bill no','Job','Customer','Vehicle','Plate','Payment','Tot
 add('Parts',[['Date','Job','Vehicle','Part','Supplier','Qty','Unit cost','Cost'],...parts.map(x=>[x.purchase_date,no(x.job_id),jc(x.job_id).vehicle,x.part_name,x.supplier,num(x.quantity),num(x.unit_cost),num(x.quantity*x.unit_cost)])]);
 add('Expenses',[['Date','Category','Payment','Amount'],...exp.map(x=>[x.spent_on,x.category,x.pay_mode,num(x.amount)])]);
 XLSX.writeFile(wb,'Maxway_'+from+(from===to?'':'_to_'+to)+'.xlsx');
-}catch(e){toast('Backup failed: '+e.message)}finally{xlBtn.disabled=false}}
+xlMsg.textContent='Downloaded. Check your Downloads folder.';
+}catch(e){xlMsg.textContent='⚠ Backup failed: '+e.message}finally{xlBtn.disabled=false}}
 </script>
 </body></html>
