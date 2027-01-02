@@ -190,7 +190,8 @@ html[data-lang=en] .pm-sum small{text-transform:uppercase}
  <div class="navgroup">WORKSPACE</div><nav class="nav">
  <button class="active" data-page="dashboard"><span class="ic">▦</span>Overview</button>
  <button data-page="jobs"><span class="ic">▤</span>Job Cards <span id="navJobs" class="pill blue" style="margin-left:auto">0</span></button>
- <button data-page="newjob"><span class="ic">＋</span>Create Job</button>
+ <button data-page="quote" onclick="showPage('quote')"><span class="ic">🧾</span>Create Quotation</button>
+<button data-page="newjob"><span class="ic">＋</span>Create Job</button>
  <button data-page="customers"><span class="ic">♙</span>Customers & Vehicles</button>
  <button data-page="requests"><span class="ic">✉</span>Booking Requests <span id="navReq" class="pill amber" style="margin-left:auto">0</span></button>
  <button data-page="expenses"><span class="ic">▤</span>Expenses</button>
@@ -213,6 +214,7 @@ html[data-lang=en] .pm-sum small{text-transform:uppercase}
 <div class="stats"><div class="stat"><div class="stathead">Cars in workshop</div><strong id="activeJobs">0</strong></div><div class="stat"><div class="stathead">Ready for delivery</div><strong id="readyJobs">0</strong></div><div class="stat"><div class="stathead">Completed jobs</div><strong id="doneJobs">0</strong></div><div class="stat"><div class="stathead">Customers</div><strong id="customerTotal">0</strong></div></div>
  <div class="panel"><div class="panelhead"><div><h3>Priority job cards</h3><div class="sub">Current work in progress</div></div><button class="btn light" onclick="showPage('jobs')">View all →</button></div><div class="tablewrap"><table><thead><tr><th>Job ID</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Assigned to</th><th>Status</th><th>Estimate</th></tr></thead><tbody id="recentJobs"></tbody></table></div></div>
  </section>
+<section class="page" id="quote"><div class="panel" style="padding:16px"><h3>Create Quotation</h3><button class="btn light" type="button" onclick="newQuote()">＋ New quotation</button><div class="field"><label for="qSearch">Search job card (plate, vehicle, name, job no)</label><input id="qSearch" list="qList" oninput="qPick()" placeholder="Leave empty to type a new vehicle"></div><datalist id="qList"></datalist><div class="formgrid"><div class="field"><label for="qName">Customer or company name *</label><input id="qName" ></div><div class="field"><label for="qPhone">Phone</label><input id="qPhone" ></div><div class="field"><label for="qAddr">Address</label><input id="qAddr" ></div><div class="field"><label for="qVeh">Vehicle *</label><input id="qVeh" ></div><div class="field"><label for="qPlate">Plate number</label><input id="qPlate" ></div><div class="field"><label for="qDays">Valid for (days)</label><input id="qDays" type="number" value="15"></div></div><h4>Items and prices</h4><div id="qRows"></div><button class="btn light" type="button" onclick="qRow()">＋ Add item</button><div class="formgrid"><div class="field"><label for="qVat">VAT</label><select id="qVat"><option value="ex">Exclude VAT (add 5%)</option><option value="in">Include VAT</option><option value="no">No VAT</option></select></div><div class="field"><label for="qDisc">Discount</label><input id="qDisc" type="number" min="0" step=".01"></div><div class="field"><label for="qDiscType">Discount type</label><select id="qDiscType"><option value="aed">AED</option><option value="pct">Percent (%)</option></select></div></div><button class="btn primary" type="button" onclick="makeQuote()">⇩ Download quotation (PDF)</button><div id="qMsg" role="status" style="margin-top:10px;font-weight:700"></div></div><div class="panel" style="padding:16px;margin-top:16px"><h3>Saved quotations</h3><div id="qListBox"></div></div></section>
 <section class="page" id="newjob"><div class="welcome"><div><div class="eyebrow">SERVICE INTAKE</div><h1>Create a Job Card</h1><p>Capture customer, vehicle, complaint and repair details.</p></div></div>
  <div class="panel"><div class="panelhead"><h3>Customer & vehicle information</h3><span class="pill blue">NEW WORK ORDER</span></div><form id="jobForm"><div class="formgrid">
  <div class="field"><label>Customer full name *</label><input id="fName" required placeholder="e.g. Ahmed Hassan"></div><div class="field"><label>Mobile / WhatsApp *</label><input id="fPhone" required placeholder="+971 5X XXX XXXX"></div><div class="field"><label>Customer email (for online tracking)</label><input id="fEmail" type="email" autocomplete="off" placeholder="customer@example.com"></div>
@@ -263,7 +265,7 @@ const{error}=await(id?sb.from('mechanics').update(row).eq('id',id):sb.from('mech
 async function delMember(id){const m=team.find(x=>x.id===id);if(!m||!confirm('Delete '+m.name+'?'))return;const{error}=await sb.from('mechanics').delete().eq('id',id);if(error){toast(error.message);return}toast('Team member deleted');loadTeam()}
 function render(){renderRecent();renderJobs();renderCustomers();renderTeam();document.getElementById('activeJobs').textContent=String(jobs.filter(j=>j.status!=='Completed').length).padStart(2,'0');document.getElementById('navJobs').textContent=jobs.length;readyJobs.textContent=jobs.filter(j=>j.status==='Ready for Delivery').length;doneJobs.textContent=jobs.filter(j=>j.status==='Completed').length;customerTotal.textContent=new Set(jobs.map(j=>j.phone)).size}
 async function updateStatus(id,s){const j=jobs.find(x=>x.id===id);if(!j)return;const{data,error}=await sb.from('job_cards').update({status:s}).eq('id',j.dbId).select();if(error||!data.length){toast('Could not update status');renderJobs();return}j.status=s;render();toast('Job status updated')}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let n={dashboard:'Dashboard Overview',jobs:'Job Cards',newjob:'Create Job Card',customers:'Customers & Vehicles',invoices:'Invoices & Payments',inventory:'Inventory & Parts',team:'Team & Mechanics',services:'Workshop Services',reports:'Reports & Analytics',settings:'Settings',bank:'Bank Account',expenses:'Company Expenses',requests:'Booking Requests',parts:(typeof t==='function'?t('title'):'Spare Parts')};document.getElementById('pageTitle').textContent=n[id];toggleMenu(false);if(id==='bank'&&typeof loadBank==='function')loadBank();if(id==='expenses'&&typeof loadExpenses==='function')loadExpenses();if(id==='jobs')renderJobs();if(id==='requests')loadRequests();if(id==='customers')loadAccounts();if(id==='parts')renderPartsPage()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let n={dashboard:'Dashboard Overview',jobs:'Job Cards',newjob:'Create Job Card',quote:'Create Quotation',customers:'Customers & Vehicles',invoices:'Invoices & Payments',inventory:'Inventory & Parts',team:'Team & Mechanics',services:'Workshop Services',reports:'Reports & Analytics',settings:'Settings',bank:'Bank Account',expenses:'Company Expenses',requests:'Booking Requests',parts:(typeof t==='function'?t('title'):'Spare Parts')};document.getElementById('pageTitle').textContent=n[id];toggleMenu(false);if(id==='bank'&&typeof loadBank==='function')loadBank();if(id==='expenses'&&typeof loadExpenses==='function')loadExpenses();if(id==='jobs')renderJobs();if(id==='requests')loadRequests();if(id==='customers')loadAccounts();if(id==='parts')renderPartsPage()}
 function toggleMenu(force){let s=document.getElementById('sidebar'),o=document.getElementById('overlay');if(force===false){s.classList.remove('open');o.classList.remove('show')}else{s.classList.toggle('open');o.classList.toggle('show')}}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.getElementById('jobForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.target,btn=form.querySelector('[type=submit]');btn.disabled=true;
@@ -613,7 +615,7 @@ g.fillText([bv('bPhone')&&'Phone: '+bv('bPhone'),vat&&'TRN: '+trn,pages.length>1
 saveBill(pages,no+'.pdf');
 saveSale({job_id:billJob,bill_no:no,issued_date:issued,pay_mode:pay,total:r2(net+tax),vat:r2(tax),parts_cost:r2((partsByJob[billJob]||[]).reduce((n,p)=>n+pCalc(p).cost,0)),card_fee:pay==='Card'||pay==='Credit card'?r2(r2(net+tax)*.02):0});
 if(pay==='Card'||pay==='Credit card'){const total=r2(net+tax),fee=r2(total*.02),note=document.createElement('details');note.style.cssText='margin-bottom:10px;font-weight:400';note.innerHTML='<summary>Owner only</summary>2% card charge: AED '+c(fee)+'. You receive AED '+c(r2(total-fee))+'.';document.getElementById('bMsg').prepend(note)}}
-function saveBill(pages,name){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+function saveBill(pages,name,box='bMsg'){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
 const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
 const obj=(n,body,bin)=>{offs[n]=len;add(n+' 0 obj\n'+body);if(bin){add('\nstream\n');add(bin);add('\nendstream')}add('\nendobj\n')};
 add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
@@ -626,7 +628,7 @@ const x=len,count=3+pages.length*3;add('xref\n0 '+count+'\n0000000000 65535 f \n
 for(let n=1;n<count;n++)add(String(offs[n]).padStart(10,'0')+' 00000 n \n');
 add('trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
 const url=URL.createObjectURL(new Blob(parts,{type:'application/pdf'})),link=document.createElement('a');link.href=url;link.download=name;link.textContent='Tap here if '+name+' did not download';
-const msg=document.getElementById('bMsg');msg.textContent='';
+const msg=document.getElementById(box);msg.textContent='';
 const file=new File(parts,name,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){const sh=document.createElement('button');sh.type='button';sh.className='btn primary';sh.textContent='Share / save PDF';sh.onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')toast(e.message)});msg.append(sh,document.createElement('br'))}
 msg.appendChild(link);
@@ -735,5 +737,53 @@ add('Expenses',[['Date','Category','Payment','Amount'],...exp.map(x=>[x.spent_on
 XLSX.writeFile(wb,'Maxway_'+from+(from===to?'':'_to_'+to)+'.xlsx');
 xlMsg.textContent='Downloaded. Check your Downloads folder.';
 }catch(e){xlMsg.textContent='⚠ Backup failed: '+e.message}finally{xlBtn.disabled=false}}
+</script>
+<script>
+const qLabel=j=>j.id+' · '+j.vehicle+' '+(j.plate||'')+' · '+j.name;
+const qPlain=x=>{const t=document.createElement('textarea');t.innerHTML=x??'';return t.value};
+qSearch.addEventListener('focus',()=>{qList.innerHTML='';jobs.forEach(j=>{const o=document.createElement('option');o.value=qPlain(qLabel(j));qList.appendChild(o)})});
+function qPick(){const j=jobs.find(x=>qPlain(qLabel(x))===qSearch.value);if(!j)return;qName.value=qPlain(j.name);qPhone.value=qPlain(j.phone);qVeh.value=qPlain(j.vehicle);qPlate.value=qPlain(j.plate)}
+function qRow(){const d=document.createElement('div');d.className='qrow';d.style.cssText='display:flex;gap:6px;margin-bottom:8px';d.innerHTML='<input class="search" placeholder="Item / work" style="flex:1;min-width:0"><input class="search" type="number" min="1" value="1" aria-label="Quantity" style="width:64px"><input class="search" type="number" min="0" step=".01" placeholder="AED" style="width:100px"><button type="button" class="btn light" aria-label="Remove" onclick="this.parentNode.remove()">✕</button>';qRows.appendChild(d)}
+qRow();
+let qCur=null,qSaved=[];
+const qIds=['qName','qPhone','qAddr','qVeh','qPlate','qDays','qVat','qDisc','qDiscType'];
+async function saveQuote(no,data){const{error}=await sb.from('quotations').upsert({quote_no:no,data});
+if(error){const e=document.createElement('p');e.textContent='⚠ Quotation not saved in the app. Run supabase_quotations.sql. '+error.message;qMsg.prepend(e)}else loadQuotes()}
+async function loadQuotes(){const{data,error}=await sb.from('quotations').select('*').order('created_at',{ascending:false}).limit(100);
+if(error){qListBox.textContent='Run supabase_quotations.sql in Supabase to save quotations.';return}
+qSaved=data;qListBox.innerHTML=data.length?data.map((r,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span><b>${esc(r.quote_no)}</b> · AED ${Number(r.data.total).toFixed(2)}<br><span class="muted">${esc(r.data.fields.qName)} · ${esc(r.data.fields.qVeh+' '+r.data.fields.qPlate)}</span></span><span><button class="btn light" type="button" onclick="openQuote(${i})">Open</button> <button class="btn light" type="button" onclick="delQuote(${i})">Delete</button></span></div>`).join(''):'No saved quotations.'}
+function openQuote(i){const r=qSaved[i];qCur={no:r.quote_no,date:r.data.date};qIds.forEach(k=>document.getElementById(k).value=r.data.fields[k]??'');qSearch.value='';qRows.innerHTML='';r.data.rows.forEach(v=>{qRow();qRows.lastChild.querySelectorAll('input').forEach((x,n)=>x.value=v[n])});qMsg.textContent='Opened '+r.quote_no;qName.scrollIntoView()}
+function newQuote(){qCur=null;qSearch.value='';qIds.forEach(k=>{if(k!=='qVat'&&k!=='qDiscType'&&k!=='qDays')document.getElementById(k).value=''});qRows.innerHTML='';qRow();qMsg.textContent=''}
+async function delQuote(i){const r=qSaved[i];if(!confirm('Delete quotation '+r.quote_no+'?'))return;const{error}=await sb.from('quotations').delete().eq('quote_no',r.quote_no);if(error){toast(error.message);return}if(qCur&&qCur.no===r.quote_no)newQuote();loadQuotes()}
+document.querySelector('.nav button[data-page="quote"]').addEventListener('click',loadQuotes);
+function makeQuote(){try{
+const say=m=>{qMsg.textContent=m},biz={trn:'104205992100003',addr:'1489-0, Hor Al Anz, near Abu Baker Al Siddique Metro Exit 2, Dubai',phone:'0544427003',...bGet('mw_biz3')};
+const name=qName.value.trim(),veh=qVeh.value.trim();if(!name||!veh)return say('⚠ Enter the customer name and vehicle');
+const items=[...qRows.children].map(r=>{const x=r.querySelectorAll('input');return[x[0].value.trim(),Number(x[1].value),Number(x[2].value)]}).filter(l=>l[0]&&l[1]>0&&l[2]>0).map(l=>[l[0],l[1],r2(l[1]*l[2])]);
+if(!items.length)return say('⚠ Add at least one item with a price');
+const gross=r2(items.reduce((n,l)=>n+l[2],0)),dv=Number(qDisc.value||0),disc=r2(qDiscType.value==='pct'?gross*dv/100:dv);
+if(dv<0||disc>gross)return say('⚠ Discount cannot be more than the total');
+const vm=qVat.value,after=r2(gross-disc),vat=vm==='ex'?r2(after*.05):vm==='in'?r2(after*5/105):0,total=vm==='ex'?r2(after+vat):after;
+const now=qCur?new Date(qCur.date):new Date(),no=qCur?qCur.no:'QT-'+now.toLocaleDateString('en-CA').replace(/-/g,'')+'-'+now.toTimeString().slice(0,8).replace(/:/g,''),pages=[];
+let cv,g,y;
+const txt=(t,x,yy,o={})=>{g.font=(o.b?'bold ':'')+(o.s||22)+'px Arial';g.fillStyle=o.c||'#111';g.textAlign=o.r?'right':'left';g.fillText(t,x,yy)};
+const wrap=(t,w)=>{g.font='22px Arial';const out=[''];for(const word of String(t).split(/\s+/)){const l=out[out.length-1],n=l?l+' '+word:word;if(l&&g.measureText(n).width>w)out.push(word);else out[out.length-1]=n}return out};
+const line=()=>{g.strokeStyle='#bbb';g.beginPath();g.moveTo(70,y);g.lineTo(1170,y);g.stroke()};
+const page=()=>{cv=document.createElement('canvas');cv.width=1240;cv.height=1754;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);pages.push(cv);y=70};
+const header=()=>{y+=34;txt('Description',70,y,{b:1});txt('Qty',780,y,{b:1,r:1});txt('Unit price',960,y,{b:1,r:1});txt('Amount',1170,y,{b:1,r:1});y+=14;line()};
+page();const hh=1100*(billHead.naturalHeight/billHead.naturalWidth||.2);g.drawImage(billHead,70,40,1100,hh);const top=40+hh;
+txt('QUOTATION',1170,top+70,{b:1,s:44,r:1,c:'#d6000f'});['No: '+no,'Date: '+now.toLocaleDateString('en-GB'),'Valid for '+(Number(qDays.value)||15)+' days'].forEach((t,i)=>txt(t,1170,top+110+i*32,{r:1}));
+y=top+70;const put=(t,o={})=>wrap(t,700).forEach(l=>{txt(l,70,y,o);y+=30});
+put('Maxway Auto Care LLC',{b:1});put(biz.addr);put('Phone: '+biz.phone);if(vm!=='no')put('TRN: '+biz.trn);
+y+=20;put('To: '+name,{b:1});if(qAddr.value.trim())put(qAddr.value.trim());if(qPhone.value.trim())put(qPhone.value.trim());put('Vehicle: '+veh+' '+qPlate.value.trim());
+header();items.forEach(([d,q,a])=>{const w=wrap(d,620);if(y+w.length*28>1500){page();header()}y+=34;txt(String(q),780,y,{r:1});txt((a/q).toFixed(2),960,y,{r:1});txt(a.toFixed(2),1170,y,{r:1});w.forEach((l,i)=>txt(l,70,y+i*28));y+=(w.length-1)*28+14;line()});
+if(y>1350)page();
+const tot=(l,v,b)=>{y+=40;txt(l,880,y,{r:1,b});txt('AED '+v.toFixed(2),1170,y,{r:1,b})};
+tot('Subtotal',gross);if(disc)tot('Discount',-disc);if(vm==='ex')tot('VAT 5%',vat);tot('Total',total,1);if(vm==='in')tot('Includes VAT 5%',vat);
+y+=60;txt('This is a quotation, not a tax invoice.',70,y);
+saveBill(pages,no+'.pdf','qMsg');
+qCur={no,date:now.toISOString()};
+saveQuote(no,{date:qCur.date,total,fields:Object.fromEntries(qIds.map(i=>[i,document.getElementById(i).value])),rows:[...qRows.children].map(r=>[...r.querySelectorAll('input')].map(x=>x.value))});
+}catch(e){qMsg.textContent='⚠ Quotation failed: '+e.message}}
 </script>
 </body></html>
